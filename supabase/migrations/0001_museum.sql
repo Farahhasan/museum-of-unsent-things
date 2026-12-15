@@ -217,6 +217,16 @@ grant select on public.public_exhibits to anon, authenticated;
 revoke all on public.private_entries from anon;
 revoke all on public.reading_list_items from anon;
 
+-- Explicit grants, so the schema works whether or not the project grants table access by default.
+-- Row Level Security (above) still decides which ROWS each role can see.
+grant usage on schema public to anon, authenticated;
+grant select on public.categories, public.collections to anon, authenticated;
+grant select on public.exhibits to authenticated;
+grant select on public.admins, public.moderation_events to authenticated;
+grant select, insert, delete on public.private_entries to authenticated;
+grant select, insert, delete on public.reading_list_items to authenticated;
+grant execute on function public.is_admin() to anon, authenticated;
+
 -- ============================================================================
 --  Functions
 -- ============================================================================
