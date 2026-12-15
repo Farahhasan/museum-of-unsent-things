@@ -1,0 +1,211 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
+import { ExhibitArt } from "@/components/ExhibitCard";
+import { ArchiveLoader, EmptyState, ErrorState } from "@/components/States";
+import { screenText } from "@/lib/moderation";
+import { MODE, approveSubmission, isModerator, listSubmissions, setSubmissionStatus } from "@/lib/museum";
+import { COLLECTIONS, PRESENTATIONS, categoryLabel, defaultPresentationFor, formatDate, formatExhibitNumber } from "@/lib/taxonomy";
+import type { CollectionSlug, ModerationStatus, Presentation, Submission } from "@/lib/types";
+import { useAsync } from "@/lib/useAsync";
+
+const TABS: { value: ModerationStatus; label: string }[] = [
+  { value: "pending", label: "Awaiting review" },
+  { value: "needs_changes", label: "On hold" },
+  { value: "approved", label: "Published" },
+  { value: "rejected", label: "Declined" },
+];
+
+export default function AdminPage() {
+  const access = useAsync(() => isModerator(), []);
+  if (access.loading) return <ArchiveLoader label="Checking your credentials…" />;
+  if (!access.data)
+    return (
+      <EmptyState title="The curator’s desk is locked." action={{ href: "/account", label: "Sign in" }}>
+        Only museum moderators can review submissions. If you are one, sign in with your moderator account.
+      </EmptyState>
+    );
+  return <Desk />;
+}
+
+function Desk() {
+  const [tab, setTab] = useState<ModerationStatus>("pending");
+  const { data, loading, error, reload } = useAsync(() => listSubmissions(tab), [tab]);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const selected = data?.find((s) => s.id === selectedId) ?? data?.[0] ?? null;
+
+  return (
+    <div className="mx-auto max-w-7xl px-5 pt-12 md:px-10">
+      <header className="flex flex-col justify-between gap-4 border-b border-beige pb-8 md:flex-row md:items-end">
+        <div>
+          <p className="eyebrow">Staff only</p>
+          <h1 className="display mt-3 text-5xl text-umber">The Curator’s Desk</h1>
+          <p className="mt-2 text-brown-soft">Review public submissions before they are placed on display. Private entries never appear here.</p>
+        </div>
+        {MODE === "demo" && (
+          <p className="max-w-sm border-l-2 border-rose-deep/60 pl-4 text-xs leading-relaxed text-brown-soft">
+            <strong className="text-brown">Demo mode.</strong> This desk shows submissions made in this browser only. Approving one publishes it to this browser’s gallery. Connect Supabase to moderate for real.
+          </p>
+        )}
+      </header>
+
+      <div role="tablist" aria-label="Submission status" className="mt-8 flex gap-1 overflow-x-auto">
+        {TABS.map((t) => (
+          <button
+            key={t.value}
+            role="tab"
+            aria-selected={tab === t.value}
+            onClick={() => { setTab(t.value); setSelectedId(null); }}
+            className={`shrink-0 rounded-full px-4 py-2 text-[0.68rem] uppercase tracking-[0.16em] ${tab === t.value ? "bg-umber text-ivory" : "text-brown hover:bg-cream"}`}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      <div role="tabpanel" className="mt-8">
+        {loading ? (
+          <ArchiveLoader label="Opening the queue…" />
+        ) : error ? (
+          <ErrorState message={error} onRetry={reload} />
+        ) : !data?.length ? (
+          <EmptyState title={tab === "pending" ? "The desk is clear." : "Nothing here."}>
+            {tab === "pending" ? (
+              <>No submissions are waiting. {MODE === "demo" && <Link className="underline" href="/leave">Submit one to try the workflow.</Link>}</>
+            ) : "No submissions with this status."}
+          </EmptyState>
+        ) : (
+          <div className="grid gap-8 lg:grid-cols-[20rem_1fr]">
+            <ul aria-label="Submissions" className="max-h-[70vh] space-y-2 overflow-y-auto pr-1">
+              {data.map((s) => {
+                const flags = screenText(`${s.title}\n${s.body}`);
+                return (
+                  <li key={s.id}>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedId(s.id)}
+                      aria-current={selected?.id === s.id}
+                      className={`w-full border p-4 text-left transition ${selected?.id === s.id ? "border-umber bg-cream" : "border-beige/80 hover:bg-cream/50"}`}
+                    >
+                      <span className="eyebrow !text-[0.58rem]">{categoryLabel(s.category)} · {formatDate(s.submittedAt)}</span>
+                      <span className="display mt-1 block text-xl text-umber">{s.title}</span>
+                      {flags.length > 0 && <span className="mt-1 block text-xs text-rose-deep">⚑ {flags.length} screening {flags.length === 1 ? "note" : "notes"}</span>}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+            {selected && <Review key={selected.id} sub={selected} onDone={() => { setSelectedId(null); reload(); }} />}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function Review({ sub, onDone }: { sub: Submission; onDone: () => void }) {
+  const [title, setTitle] = useState(sub.title);
+  const [body, setBody] = useState(sub.body);
+  const [collection, setCollection] = useState<CollectionSlug>(sub.suggestedCollection ?? "words-never-said");
+  const [presentation, setPresentation] = useState<Presentation>(defaultPresentationFor(sub.category));
+  const [note, setNote] = useState(sub.moderationNote ?? "");
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
+  const flags = useMemo(() => screenText(`${title}\n${body}`), [title, body]);
+  const readOnly = sub.status === "approved";
+
+  useEffect(() => setMsg(""), [sub.id]);
+
+  async function act(kind: "approve" | "needs_changes" | "rejected" | "pending") {
+    setBusy(true);
+    setMsg("");
+    try {
+      if (kind === "approve") {
+        if (title.trim().length < 2 || body.trim().length < 40) throw new Error("Title and text are too short to publish.");
+        const n = await approveSubmission(sub, { title, body, collection, presentation, note });
+        setMsg(`Published as ${formatExhibitNumber(n)}.`);
+      } else {
+        await setSubmissionStatus(sub, kind, note);
+        setMsg("Status updated.");
+      }
+      setTimeout(onDone, 700);
+    } catch (e) {
+      setMsg(e instanceof Error ? e.message : "Something went wrong.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section aria-label={`Review: ${sub.title}`} className="grid gap-8 xl:grid-cols-[1fr_18rem]">
+      <div className="space-y-6">
+        {flags.length > 0 && (
+          <div role="note" className="border-l-2 border-rose-deep bg-cream/70 p-5 text-sm text-brown">
+            <p className="font-medium text-umber">Screening notes (advisory — you decide)</p>
+            <ul className="mt-2 space-y-1">
+              {flags.map((f) => (
+                <li key={f.kind}>⚑ {f.label}{f.excerpt ? <>: <span className="font-mono text-xs">{f.excerpt}</span></> : null}</li>
+              ))}
+            </ul>
+            {flags.some((f) => f.kind === "wellbeing") && (
+              <p className="mt-3 text-xs leading-relaxed">
+                Wellbeing guideline: do not publish content that describes methods of self-harm. Submissions are anonymous, so we cannot contact the writer — follow your organisation’s safeguarding policy.
+              </p>
+            )}
+          </div>
+        )}
+        <div>
+          <label className="eyebrow" htmlFor="rv-title">Title</label>
+          <input id="rv-title" className="field !text-2xl" value={title} onChange={(e) => setTitle(e.target.value)} readOnly={readOnly} />
+        </div>
+        <div>
+          <label className="eyebrow" htmlFor="rv-body">Text <span className="normal-case tracking-normal">(edit only to remove identifying details)</span></label>
+          <textarea id="rv-body" rows={14} className="mt-2 w-full border border-beige bg-ivory p-4 font-serif text-lg leading-relaxed focus:border-brown focus:outline-none" value={body} onChange={(e) => setBody(e.target.value)} readOnly={readOnly} />
+        </div>
+        <div className="grid gap-6 sm:grid-cols-2">
+          <div>
+            <label className="eyebrow" htmlFor="rv-col">Collection</label>
+            <select id="rv-col" className="field !text-lg" value={collection} onChange={(e) => setCollection(e.target.value as CollectionSlug)} disabled={readOnly}>
+              {COLLECTIONS.map((c) => <option key={c.slug} value={c.slug}>{c.title}</option>)}
+            </select>
+          </div>
+          <div>
+            <label className="eyebrow" htmlFor="rv-pres">Presentation</label>
+            <select id="rv-pres" className="field !text-lg" value={presentation} onChange={(e) => setPresentation(e.target.value as Presentation)} disabled={readOnly}>
+              {PRESENTATIONS.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
+            </select>
+          </div>
+        </div>
+        <div>
+          <label className="eyebrow" htmlFor="rv-note">Internal note <span className="normal-case tracking-normal">(never shown publicly)</span></label>
+          <input id="rv-note" className="field !text-base !font-sans" value={note} onChange={(e) => setNote(e.target.value)} />
+        </div>
+
+        {!readOnly ? (
+          <div className="flex flex-wrap gap-3 border-t border-beige pt-6">
+            <button type="button" className="btn btn-primary" disabled={busy} onClick={() => act("approve")}>Approve &amp; publish</button>
+            {sub.status !== "needs_changes" && <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => act("needs_changes")}>Put on hold</button>}
+            {sub.status !== "pending" && <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => act("pending")}>Return to queue</button>}
+            {sub.status !== "rejected" && <button type="button" className="btn btn-ghost !text-rose-deep" disabled={busy} onClick={() => act("rejected")}>Decline</button>}
+          </div>
+        ) : (
+          <p className="text-sm text-brown-soft">This submission has been published.</p>
+        )}
+        <p role="status" aria-live="polite" className="text-sm text-umber">{msg}</p>
+      </div>
+
+      <aside aria-label="Preview">
+        <p className="eyebrow mb-4">Gallery preview</p>
+        <div className="pointer-events-none">
+          <ExhibitArt
+            exhibit={{ id: "preview", number: 0, title, body, category: sub.category, collection, presentation, dateAdded: new Date().toISOString(), isDemo: false }}
+            compact
+          />
+        </div>
+        <p className="display mt-4 text-2xl text-umber">{title}</p>
+        <p className="mt-1 text-xs uppercase tracking-[0.18em] text-brown-soft">{categoryLabel(sub.category)} · Anonymous</p>
+      </aside>
+    </section>
+  );
+}
