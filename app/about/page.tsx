@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import CreatorNote from "@/components/CreatorNote";
 
 export const metadata: Metadata = { title: "About the Museum" };
 
@@ -113,6 +114,8 @@ export default function AboutPage() {
         </p>
         <p className="mt-3 text-sm text-brown-soft">This museum is an archive, not a support service, and curators cannot respond to individual submissions.</p>
       </section>
+
+      <CreatorNote />
 
       <div className="mt-24 flex flex-col items-center justify-center gap-4 text-center sm:flex-row">
         <Link href="/museum" className="btn btn-primary">Enter the Museum</Link>

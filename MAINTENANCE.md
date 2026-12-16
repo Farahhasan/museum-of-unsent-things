@@ -130,6 +130,19 @@ The website is only as safe as the three accounts that control it.
 
 ---
 
+## 6b. Turning on "Contact the Creator"
+
+The About page and the footer have a **Contact the Creator** link. Until you choose a contact method it simply says *"A way to contact the creator will be added here soon."* No email address is shown or invented.
+
+When you're ready, add **one** of these in Vercel → your project → **Settings → Environment Variables** (type **Config**, environment **Production**):
+
+| Name | Example value | What happens |
+|---|---|---|
+| `NEXT_PUBLIC_CREATOR_CONTACT_EMAIL` | an email address you're happy to make public | the link opens the visitor's email app |
+| `NEXT_PUBLIC_CREATOR_CONTACT_URL` | a link to a contact form (e.g. a Google Form or Tally form) | the link opens that form |
+
+Then go to **Deployments → ⋯ → Redeploy**. Anything you put here is visible to everyone, so use an address made for the museum rather than your personal one. To hide it again, delete the variable and redeploy.
+
 ## 7. If something goes wrong
 
 | What you see | What to do |

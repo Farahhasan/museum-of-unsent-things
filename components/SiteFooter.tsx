@@ -30,6 +30,13 @@ export default function SiteFooter() {
         </nav>
       </div>
       <div className="border-t border-beige/60">
+        <div className="mx-auto flex max-w-7xl flex-col items-center gap-2 px-5 pt-6 text-center text-xs text-brown-soft md:flex-row md:justify-between md:px-10 md:text-left">
+          <p className="font-serif text-[0.95rem] italic">
+            An independent little corner of the internet, created with care by Farah Hasan ·{" "}
+            <bdi lang="ar" dir="rtl" className="arabic not-italic">فرح حسن</bdi>.
+          </p>
+          <Link href="/about#contact" className="link-underline uppercase tracking-[0.18em] text-[0.66rem] text-brown">Contact the Creator</Link>
+        </div>
         <div className="mx-auto flex max-w-7xl flex-col gap-2 px-5 py-6 text-xs text-brown-soft md:flex-row md:justify-between md:px-10">
           <p>Exhibits marked “Fictional demonstration” were written by the museum to show how pieces are displayed.</p>
           <p>

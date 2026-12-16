@@ -366,3 +366,21 @@ body {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
   .fragment, .dust { display: none; }
 }
+
+/* ---------------------------------------------------------------------------
+ * Creator's note (About page) and Arabic text
+ * ------------------------------------------------------------------------ */
+.creator-letter {
+  background-color: #f3eadb;
+  background-image:
+    radial-gradient(ellipse at 15% 0%, rgba(255,255,255,.55), transparent 55%),
+    radial-gradient(ellipse at 100% 100%, rgba(150,110,70,.10), transparent 55%),
+    var(--paper-noise);
+  box-shadow: 0 1px 0 rgba(255,255,255,.6) inset, 0 30px 60px -45px rgba(46,34,27,.45);
+}
+.arabic, :lang(ar) {
+  font-family: "Amiri", "Cormorant Garamond", serif;
+  font-style: normal;
+  letter-spacing: 0;
+  unicode-bidi: isolate;
+}
