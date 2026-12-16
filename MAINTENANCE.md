@@ -92,6 +92,20 @@ delete from public.admins where user_id = 'THEIR-USER-UID';
 
 ---
 
+## 4b. When the website gets a database update
+
+Some improvements need a small change to the database too. These come as numbered files in the `supabase/migrations` folder on GitHub (`0001_…`, `0002_…`, and so on). You've already run `0001`.
+
+To run a new one:
+
+1. Open the file on GitHub and click the **copy** icon above the code.
+2. In Supabase, go to **SQL Editor → + New query**, paste it, and click **Run**.
+3. You should see **"Success"**. Each file is safe to run more than once.
+
+**Current list:**
+- `0001_museum.sql`: the original setup
+- `0002_new_collections.sql`: adds *The Forgotten Drawer* and *The Things We Almost Forgot*
+
 ## 5. Keep your accounts secure
 
 The website is only as safe as the three accounts that control it.

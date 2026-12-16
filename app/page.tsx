@@ -2,6 +2,7 @@ import Link from "next/link";
 import HeroAtmosphere from "@/components/HeroAtmosphere";
 import IntroCurtain from "@/components/IntroCurtain";
 import FeaturedExhibits from "@/components/FeaturedExhibits";
+import FeaturedStory from "@/components/FeaturedStory";
 import { COLLECTIONS } from "@/lib/taxonomy";
 
 export default function Home() {
@@ -38,18 +39,41 @@ export default function Home() {
         </a>
       </section>
 
-      {/* Statement */}
-      <section id="archive" className="mx-auto max-w-4xl px-5 py-28 text-center md:py-36">
-        <p className="display text-[clamp(1.8rem,4vw,3.2rem)] leading-tight text-umber">
-          An archive of words that stayed, memories that remained, and stories waiting to be heard.
-        </p>
-        <p className="mx-auto mt-8 max-w-xl text-brown-soft leading-relaxed">
-          Every exhibit here was once held quietly by someone. Here, it is held a little more gently — anonymously, carefully, and only ever with permission.
-        </p>
+      {/* Statement + how it works */}
+      <section id="archive" aria-labelledby="statement" className="mx-auto max-w-6xl px-5 py-28 md:py-36">
+        <div className="mx-auto max-w-4xl text-center">
+          <p id="statement" className="display text-[clamp(1.8rem,4vw,3.2rem)] leading-tight text-umber">
+            An archive of words that stayed, memories that remained, and stories waiting to be heard.
+          </p>
+          <p className="mx-auto mt-8 max-w-2xl text-lg leading-relaxed text-brown-soft">
+            Most of us carry a letter we never posted, a thank-you that came too late, or a sentence we rehearsed for years. This museum gives those things somewhere to rest — anonymously, carefully, and only ever with permission.
+          </p>
+        </div>
+        <ol className="mt-20 grid gap-px bg-beige/70 md:grid-cols-3">
+          {[
+            { n: "i.", t: "Wander", d: "Read the exhibits — letters, apologies, small thank-yous — left by strangers. No names. No comments. Just the words." },
+            { n: "ii.", t: "Leave something", d: "Write the thing you never sent. Keep it private on your own device, or offer it to the museum." },
+            { n: "iii.", t: "Let it rest", d: "Every public piece is read by a curator first. If it is placed on display, it appears with no name attached." },
+          ].map((step) => (
+            <li key={step.t} className="bg-ivory p-9 text-center md:p-11">
+              <span className="font-serif text-xl italic text-rose-deep">{step.n}</span>
+              <h3 className="display mt-2 text-3xl text-umber">{step.t}</h3>
+              <p className="mt-3 leading-relaxed text-brown-soft">{step.d}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {/* Featured story */}
+      <section aria-labelledby="featured-story" className="border-y border-beige/70 bg-cream/50 py-24 md:py-32">
+        <div className="mx-auto max-w-6xl px-5 md:px-10">
+          <h2 id="featured-story" className="sr-only">Featured story</h2>
+          <FeaturedStory />
+        </div>
       </section>
 
       {/* Wings */}
-      <section aria-labelledby="wings" className="mx-auto max-w-7xl px-5 md:px-10">
+      <section aria-labelledby="wings" className="mx-auto max-w-7xl px-5 pt-28 md:px-10">
         <h2 id="wings" className="eyebrow text-center">Three ways to wander</h2>
         <div className="mt-12 grid gap-px bg-beige/70 md:grid-cols-3">
           {[
@@ -85,7 +109,7 @@ export default function Home() {
       <section aria-labelledby="collections-h" className="bg-umber py-28 text-ivory">
         <div className="mx-auto max-w-7xl px-5 md:px-10">
           <p className="eyebrow !text-[#c9a46a]">The permanent collections</p>
-          <h2 id="collections-h" className="display mt-3 text-5xl">Six rooms, curated with care</h2>
+          <h2 id="collections-h" className="display mt-3 text-5xl">Eight rooms, curated with care</h2>
           <ul className="mt-14 divide-y divide-ivory/15 border-y border-ivory/15">
             {COLLECTIONS.map((c) => (
               <li key={c.slug}>

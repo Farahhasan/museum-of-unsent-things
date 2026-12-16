@@ -278,6 +278,65 @@ I didn't plant it. I didn't deserve it. It grew anyway.
 
 That's the whole secret. I just never said it out loud.`,
   },
+  {
+    number: 22,
+    title: "A Bus Ticket, Folded Eight Times",
+    category: "other",
+    collection: "forgotten-drawer",
+    presentation: "folded",
+    dateAdded: "2026-09-02",
+    body: `It's a single ticket, the route number worn away. It has been folded so small it's almost a pebble.
+
+I have moved house four times and it has come with me every time, in the same drawer, under the same takeaway menus.
+
+I don't remember the journey. I only remember that I was going somewhere I was nervous about, and that when I got there, it was all right.
+
+I think that's why I keep it. Proof that a frightening trip once ended well.`,
+  },
+  {
+    number: 23,
+    title: "The List That Was Never Finished",
+    category: "letter",
+    collection: "forgotten-drawer",
+    presentation: "card",
+    dateAdded: "2026-09-20",
+    body: `Found at the back of the drawer, in pencil:
+
+1. Learn to make the soup properly.
+2. Ask about the war.
+3. Find out the name of the song.
+4.
+
+That's where it stops. I wrote it for my grandmother's last summer. I did the first one. I never did the second or the third, and I never decided what the fourth should be.
+
+I'm leaving it here unfinished, because that's what it is.`,
+  },
+  {
+    number: 24,
+    title: "The Colour of the Front Door",
+    category: "memory",
+    collection: "almost-forgot",
+    presentation: "glass",
+    dateAdded: "2026-10-08",
+    body: `I realised this morning that I can't remember the colour of the front door of the house I grew up in.
+
+Green, I think. A dark green, with a brass letterbox that snapped like a mouth. I'm writing it down now — green, brass, snapping — before the green turns into blue in my mind, or into nothing at all.
+
+It's strange which things leave first. I remember the smell of the hallway perfectly. It's the door that's going.`,
+  },
+  {
+    number: 25,
+    title: "How My Father Whistled",
+    category: "memory",
+    collection: "almost-forgot",
+    presentation: "framed",
+    dateAdded: "2026-11-14",
+    body: `Two notes, rising, then one falling. He did it from the bottom of the stairs to say dinner was ready, and from the car park to say where he was.
+
+I tried to do it today and couldn't get it right. So: two notes, rising, then one falling. Short, short, long.
+
+There. Now it's written somewhere other than in me.`,
+  },
 ];
 
 export const DEMO_EXHIBITS: Exhibit[] = demos.map((d) => ({

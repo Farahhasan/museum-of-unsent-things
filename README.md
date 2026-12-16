@@ -20,8 +20,8 @@ With no environment variables the museum runs in **demo mode**. Everything works
 To connect a real back end:
 
 1. Create a Supabase project.
-2. Run `supabase/migrations/0001_museum.sql` in the SQL editor (it can safely be run more than once).
-3. Optionally run `supabase/seed.sql` to load the 21 fictional demonstration exhibits.
+2. Run each file in `supabase/migrations/` in order (`0001_museum.sql`, then `0002_new_collections.sql`) in the SQL editor. Each can safely be run more than once.
+3. Optionally run `supabase/seed.sql` to load the 25 fictional demonstration exhibits.
 4. Copy `.env.example` to `.env.local` and fill in `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
 5. Enable **Email (magic link)** sign-in in Supabase Auth. Accounts are optional for visitors.
 6. To make someone a moderator, sign them in once, then run this in the SQL editor:
@@ -33,12 +33,13 @@ To connect a real back end:
 
 | Route | What it is |
 |---|---|
-| `/` | Cinematic entrance: drifting paper fragments, warm light, a one-time ink-line intro |
-| `/museum` | **The Gallery.** Exhibits shown as glass cases, wax-sealed envelopes, folded notes, framed quotations, archive cards and sealed messages. Category filter, *Discover something unexpected*, and deep links (`/museum?exhibit=7`) |
+| `/` | Cinematic entrance: drifting paper fragments, warm light, a one-time ink-line intro, how the museum works, and an *Exhibit of the week* |
+| `/museum` | **The Gallery.** Exhibits shown as glass cases, wax-sealed envelopes, folded notes, framed quotations, archive cards and sealed messages, each with its number, category and reading time. Keyword search, collection and category filters, and *Discover something unexpected* |
+| `/exhibit/[number]` | **Reading page for each story.** Previous/next exhibit, *Surprise me*, save to reading list, copy link, and optional narration with captions |
 | `/explore` | **Explore Stories.** Search by keyword, category, collection or exhibit number, with highlighted matches |
-| `/leave` | **Leave Something Behind.** Three steps: *what*, *write*, *decide* (submit anonymously for review, or keep private) |
-| `/collections`, `/collections/[slug]` | Six collections, each with its own palette and layout: salon wall, writing table, darkened room of lamps, archive drawer, timeline corridor, time capsules |
-| `/listening-room` | One story at a time. *Read another story*, *Explore its collection*, *Save to my reading list*. No comments, no messaging |
+| `/leave` | **Leave Something Behind.** Three steps: *what*, *write* (word counter, privacy check, preview), *decide* (submit anonymously for review, or keep private) |
+| `/collections`, `/collections/[slug]` | Eight collections, each with its own palette and layout: salon wall, writing table, darkened room of lamps, archive drawer, timeline corridor, time capsules, an old desk drawer (*The Forgotten Drawer*), and fading pages (*The Things We Almost Forgot*) |
+| `/listening-room` | One story at a time, with optional narration and captions (the browser's built-in voice). *Read another story*, *Explore its collection*, *Save to my reading list*. No comments, no messaging |
 | `/letter` | **The Letter That Never Arrived.** Break the seal, the flap opens, the letter rises: a random approved piece, different each time |
 | `/reading-list`, `/private` | The visitor's saved exhibits and kept-private entries |
 | `/admin` | **The Curator's Desk.** Moderation queue with advisory screening, light editing, collection and presentation choice, live preview, approve, hold or decline |

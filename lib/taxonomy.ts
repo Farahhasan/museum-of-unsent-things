@@ -33,7 +33,7 @@ export const categoryLabel = (slug: string) =>
     other: "Uncatalogued",
   })[slug as CategorySlug] ?? "Uncatalogued";
 
-export type CollectionLayout = "salon" | "scatter" | "constellation" | "catalogue" | "timeline" | "capsule";
+export type CollectionLayout = "salon" | "scatter" | "constellation" | "catalogue" | "timeline" | "capsule" | "drawer" | "fading";
 
 export interface Collection {
   slug: CollectionSlug;
@@ -56,7 +56,7 @@ export const COLLECTIONS: Collection[] = [
       "A salon wall of sentences that waited at the edge of a mouth and turned back. Hung close together, the way they gather inside a person.",
     curatorNote: "Read them slowly. Most of them were rehearsed for years.",
     layout: "salon",
-    theme: { bg: "#efe2dc", ink: "#3b2a26", accent: "#a8676a", muted: "#7c625c" },
+    theme: { bg: "#efe2dc", ink: "#3b2a26", accent: "#8b5557", muted: "#785f59" },
     roomNumber: "Room I",
   },
   {
@@ -67,7 +67,7 @@ export const COLLECTIONS: Collection[] = [
       "Envelopes scattered across a writing table, sealed and unstamped. Some were written to someone; some to no one; some to everyone who might once have been someone.",
     curatorNote: "No postal service in the world would know where to take these. That is why they are here.",
     layout: "scatter",
-    theme: { bg: "#f3ebdc", ink: "#3a2f24", accent: "#8d4f3a", muted: "#7a6a58" },
+    theme: { bg: "#f3ebdc", ink: "#3a2f24", accent: "#8d4f3a", muted: "#766655" },
     roomNumber: "Room II",
   },
   {
@@ -89,7 +89,7 @@ export const COLLECTIONS: Collection[] = [
       "An archive drawer of index cards, each one recording a kindness that was received and never acknowledged. Filed with care, in case they are ever collected.",
     curatorNote: "The drawer is never full. We add new cards every week.",
     layout: "catalogue",
-    theme: { bg: "#f1eadb", ink: "#3d3224", accent: "#9b7b4a", muted: "#7d6e58" },
+    theme: { bg: "#f1eadb", ink: "#3d3224", accent: "#7f643c", muted: "#746651" },
     roomNumber: "Room IV",
   },
   {
@@ -100,7 +100,7 @@ export const COLLECTIONS: Collection[] = [
       "A long corridor of moments, arranged along a single line of time. Each marks a place where someone would like to stand again, just for a minute.",
     curatorNote: "Walk it in either direction. Memory doesn't mind.",
     layout: "timeline",
-    theme: { bg: "#ece3d3", ink: "#3a2e22", accent: "#8a6a4b", muted: "#7a6b59" },
+    theme: { bg: "#ece3d3", ink: "#3a2e22", accent: "#7c5f43", muted: "#706251" },
     roomNumber: "Room V",
   },
   {
@@ -113,6 +113,28 @@ export const COLLECTIONS: Collection[] = [
     layout: "capsule",
     theme: { bg: "#2b2723", ink: "#f0e7d8", accent: "#b9925e", muted: "#a5977f", dark: true },
     roomNumber: "Room VI",
+  },
+  {
+    slug: "forgotten-drawer",
+    title: "The Forgotten Drawer",
+    subtitle: "Small things kept for reasons no one remembers.",
+    description:
+      "An old desk drawer, pulled open at last. Inside: notes folded too many times, ticket stubs, half-written lists — the small papers people couldn’t throw away and never quite explained.",
+    curatorNote: "Handle gently. Everything in here was kept on purpose, even if the purpose is lost.",
+    layout: "drawer",
+    theme: { bg: "#e8ddc9", ink: "#3a2c20", accent: "#7b593b", muted: "#6d5e4b" },
+    roomNumber: "Room VII",
+  },
+  {
+    slug: "almost-forgot",
+    title: "The Things We Almost Forgot",
+    subtitle: "Memories caught just before they faded.",
+    description:
+      "A room of fading pages. Each piece is a memory someone noticed slipping away and wrote down before it was gone. Step close and the words come back into focus.",
+    curatorNote: "If one of these reminds you of something of your own, write it down tonight.",
+    layout: "fading",
+    theme: { bg: "#f1ece4", ink: "#3b3330", accent: "#7c6361", muted: "#746763" },
+    roomNumber: "Room VIII",
   },
 ];
 
@@ -138,6 +160,14 @@ export const defaultPresentationFor = (category: CategorySlug): Presentation =>
     future: "sealed",
     other: "folded",
   } as const)[category];
+
+/** Approximate reading time, e.g. "1 min read". */
+export const readingTime = (text: string) => {
+  const words = text.trim().split(/\s+/).filter(Boolean).length;
+  return `${Math.max(1, Math.round(words / 200))} min read`;
+};
+
+export const wordCount = (text: string) => text.trim().split(/\s+/).filter(Boolean).length;
 
 export const formatExhibitNumber = (n: number) => `No. ${String(n).padStart(3, "0")}`;
 

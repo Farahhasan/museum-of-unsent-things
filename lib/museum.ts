@@ -125,6 +125,14 @@ export async function getExhibit(number: number): Promise<Exhibit | null> {
   return (await allExhibits()).find((e) => e.number === number) ?? null;
 }
 
+/** The exhibits immediately before and after this one, in catalogue order (wrapping around). */
+export async function getNeighbours(number: number): Promise<{ prev: Exhibit | null; next: Exhibit | null; position: number; total: number }> {
+  const all = [...(await allExhibits())].sort((a, b) => a.number - b.number);
+  const i = all.findIndex((e) => e.number === number);
+  if (i < 0 || all.length < 2) return { prev: null, next: null, position: i + 1, total: all.length };
+  return { prev: all[(i - 1 + all.length) % all.length], next: all[(i + 1) % all.length], position: i + 1, total: all.length };
+}
+
 export async function randomExhibit(opts: { excludeNumber?: number; category?: CategorySlug; preferLetters?: boolean } = {}): Promise<Exhibit | null> {
   let pool = await allExhibits();
   if (opts.category) pool = pool.filter((e) => e.category === opts.category);

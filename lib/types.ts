@@ -14,7 +14,9 @@ export type CollectionSlug =
   | "dreams-left-behind"
   | "thousand-thank-yous"
   | "if-i-could-go-back"
-  | "dear-future-me";
+  | "dear-future-me"
+  | "forgotten-drawer"
+  | "almost-forgot";
 
 /** How an exhibit is displayed in the gallery. */
 export type Presentation = "glass" | "envelope" | "folded" | "framed" | "card" | "sealed";

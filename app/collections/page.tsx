@@ -9,7 +9,7 @@ export default function CollectionsPage() {
   return (
     <>
       <PageIntro eyebrow="The permanent collections" title="Collections">
-        Six rooms, each arranged in its own way — a salon wall, a writing table, a darkened room of lamps, an archive drawer, a corridor of time, and a wall of capsules.
+        Eight rooms, each arranged in its own way — a salon wall, a writing table, a darkened room of lamps, an archive drawer, a corridor of time, a wall of capsules, an old desk drawer, and a room of fading pages.
       </PageIntro>
       <div className="mx-auto grid max-w-7xl gap-8 px-5 md:grid-cols-2 md:px-10 lg:grid-cols-3">
         {COLLECTIONS.map((c, i) => (
@@ -78,6 +78,23 @@ function CollectionEmblem({ layout, color }: { layout: string; color: string }) 
               <circle cx="60" cy={y} r="3" fill={color} />
               <path d={i % 2 ? `M60 ${y} H96` : `M24 ${y} H60`} stroke={color} strokeWidth=".8" />
             </g>
+          ))}
+        </svg>
+      );
+    case "drawer":
+      return (
+        <svg {...common}>
+          <rect x="8" y="30" width="104" height="52" fill="none" stroke={color} strokeWidth="1.2" />
+          <path d="M8 30 L22 16 H98 L112 30" fill="none" stroke={color} strokeWidth="1.2" />
+          <rect x="50" y="50" width="20" height="5" rx="2.5" fill={color} />
+          <path d="M30 22 l10 -6 l8 10 z M70 20 l14 -2 l-2 10 z" fill="none" stroke={color} strokeWidth="1" />
+        </svg>
+      );
+    case "fading":
+      return (
+        <svg {...common}>
+          {[0, 1, 2, 3].map((i) => (
+            <rect key={i} x={12 + i * 24} y={18 + i * 6} width="28" height="40" fill="none" stroke={color} strokeWidth="1.2" opacity={1 - i * 0.25} />
           ))}
         </svg>
       );

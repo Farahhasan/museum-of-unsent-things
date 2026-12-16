@@ -3,10 +3,11 @@
 import { useEffect, useId, useState } from "react";
 import DiscoverButton from "@/components/DiscoverButton";
 import { DemoBadge } from "@/components/ExhibitCard";
-import { useReader } from "@/components/ReaderProvider";
+import Link from "next/link";
+import { exhibitHref } from "@/components/ReaderProvider";
 import { ArchiveLoader, EmptyState, ErrorState } from "@/components/States";
 import { listExhibits } from "@/lib/museum";
-import { CATEGORIES, COLLECTIONS, categoryLabel, collectionBySlug, formatDate, formatExhibitNumber } from "@/lib/taxonomy";
+import { CATEGORIES, COLLECTIONS, categoryLabel, collectionBySlug, formatDate, formatExhibitNumber, readingTime } from "@/lib/taxonomy";
 import type { CategorySlug, CollectionSlug, Exhibit } from "@/lib/types";
 import { useAsync } from "@/lib/useAsync";
 
@@ -48,7 +49,6 @@ export default function Explorer() {
   const [number, setNumber] = useState("");
   const dq = useDebounced(query);
   const dn = useDebounced(number);
-  const { open } = useReader();
 
   // Allow /explore?collection=… and ?category=… links
   useEffect(() => {
@@ -121,19 +121,19 @@ export default function Explorer() {
         <ol className="mt-10 divide-y divide-beige/80 border-y border-beige/80">
           {data.map((e: Exhibit) => (
             <li key={e.id}>
-              <button type="button" onClick={() => open(e)} className="group grid w-full gap-3 py-8 text-left md:grid-cols-[7rem_1fr_14rem] md:gap-8">
+              <Link href={exhibitHref(e)} className="group grid w-full gap-3 py-8 text-left md:grid-cols-[7rem_1fr_14rem] md:gap-8">
                 <span className="font-mono text-sm text-rose-deep">{formatExhibitNumber(e.number)}</span>
                 <span>
                   <span className="display block text-3xl text-umber group-hover:italic"><Highlight text={e.title} q={dq} /></span>
                   <span className="mt-2 block font-serif text-lg leading-relaxed text-brown-soft"><Highlight text={snippet(e.body, dq)} q={dq} /></span>
                 </span>
                 <span className="space-y-1 text-[0.68rem] uppercase tracking-[0.18em] text-brown-soft md:text-right">
-                  <span className="block">{categoryLabel(e.category)}</span>
+                  <span className="block">{categoryLabel(e.category)} · {readingTime(e.body)}</span>
                   <span className="block">{collectionBySlug(e.collection)?.title}</span>
                   <span className="block">{formatDate(e.dateAdded)}</span>
                   {e.isDemo && <DemoBadge className="md:justify-end" />}
                 </span>
-              </button>
+              </Link>
             </li>
           ))}
         </ol>

@@ -3,6 +3,42 @@ import Link from "next/link";
 
 export const metadata: Metadata = { title: "About the Museum" };
 
+const PRIVACY: [string, string][] = [
+  [
+    "Nothing is published without review.",
+    "Every public submission is read by a curator first. Pieces that identify people, could cause harm, or weren’t given permission are never shown. Many pieces are not published.",
+  ],
+  [
+    "Private means private.",
+    "If you choose “Keep private” without signing in, your words stay in this browser on this device and are never sent to the museum. If you’re signed in and choose to keep a piece in your account, it is stored in our database and the website only ever shows it to you. Private entries are never reviewed, searched or displayed, and there is no way for them to enter the gallery.",
+  ],
+  [
+    "We don’t attach names.",
+    "Exhibits never show a name, account, location or contact detail. We don’t ask for your name and don’t save your IP address with your words. If you’re signed in and choose not to submit anonymously, that link is visible only to curators and is removed when a piece is published.",
+  ],
+  [
+    "Technical logs exist, separately.",
+    "Like almost every website, our hosting providers (Vercel and Supabase) keep short-lived technical logs — which can include IP addresses — to keep the service running and secure. These are kept apart from what you write and are not used to identify writers.",
+  ],
+  [
+    "Anonymity has limits.",
+    "We can keep names off your words, but words themselves can sometimes be recognised. Please leave out names, places and details that could identify you or someone else. Curators may lightly edit pieces for this reason. Because submissions are anonymous, we can’t confirm who wrote a piece, so please be sure before you submit.",
+  ],
+  [
+    "Your reading list stays with you.",
+    "Saved stories are kept in your browser. If you’re signed in, they are also saved to your account so they can follow you between devices.",
+  ],
+  [
+    "Narration uses your own device.",
+    "The “Play narration” option uses your browser’s built-in reading voice. Nothing is recorded. Some browsers send the (already public) text to an online voice service to speak it.",
+  ],
+  [
+    "Demonstration exhibits are fictional.",
+    "Pieces marked “Fictional demonstration” were written by the museum to show how exhibits are displayed. They are not real visitor submissions.",
+  ],
+  ["No comments. No messages.", "There are no public comments, likes, follower counts or direct messages here. Exhibits are for reading, not for reply."],
+];
+
 export default function AboutPage() {
   return (
     <div className="mx-auto max-w-3xl px-5 pt-16 md:pt-24">
@@ -23,18 +59,45 @@ export default function AboutPage() {
         <p className="relative mt-10 text-right font-hand text-3xl text-rose-deep">— the curators</p>
       </div>
 
+      <section aria-labelledby="why-h" className="mt-24">
+        <p className="eyebrow">Why a museum?</p>
+        <h2 id="why-h" className="display mt-3 text-4xl text-umber">Because these things are worth keeping</h2>
+        <div className="mt-8 space-y-5 text-lg leading-relaxed text-brown">
+          <p>
+            Museums keep the objects a culture decides are worth remembering. But most of what shapes a life never becomes an object. It is a thank-you that arrived too late, an apology that stayed in a drafts folder, a dream put down quietly so that something more sensible could be picked up.
+          </p>
+          <p>
+            Here, those things are treated with the same care as anything behind glass: numbered, placed in a collection, lit gently, and left in peace. Writing them down can be a kind of release. Reading someone else’s can be a reminder that you were never the only one.
+          </p>
+        </div>
+      </section>
+
+      <section aria-labelledby="how-h" className="mt-24">
+        <p className="eyebrow">How it works</p>
+        <h2 id="how-h" className="display mt-3 text-4xl text-umber">From your hands to the gallery</h2>
+        <ol className="mt-10 space-y-8">
+          {[
+            ["You write it.", "Choose what you are leaving behind and write it in your own words. Nothing is saved or sent until the final step."],
+            ["You decide where it goes.", "Keep it private, or offer it to the museum. Offering it requires your explicit permission."],
+            ["A curator reads it.", "Every offered piece is read by a person. They may remove identifying details, choose a collection and a display, or decide not to publish it."],
+            ["It is placed on display.", "If approved, it receives an exhibit number and appears in the gallery — anonymously, with no comments and no replies."],
+          ].map(([t, d], i) => (
+            <li key={t} className="grid grid-cols-[3rem_1fr] gap-4">
+              <span className="font-serif text-3xl italic text-rose-deep">{["i", "ii", "iii", "iv"][i]}.</span>
+              <div>
+                <h3 className="display text-2xl text-umber">{t}</h3>
+                <p className="mt-1 leading-relaxed text-brown-soft">{d}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
       <section id="privacy" aria-labelledby="privacy-h" className="mt-24 scroll-mt-28">
         <p className="eyebrow">How we care for your words</p>
         <h2 id="privacy-h" className="display mt-3 text-4xl text-umber">Privacy, plainly</h2>
         <dl className="mt-10 divide-y divide-beige/80 border-y border-beige/80">
-          {[
-            ["Nothing is published without review.", "Every public submission is read by a curator first. Pieces that identify people, could cause harm, or weren’t given permission are never shown."],
-            ["Private means private.", "If you choose “Keep private”, your words are stored only on your device — or, if you’re signed in and choose it, in your account where only you can read them. Private entries have no route into the gallery: not through moderation, not through search, not through any public database query."],
-            ["We don’t attach names.", "Exhibits never show a name, account, location or contact detail. We don’t store your IP address alongside your words. If you’re signed in and choose to submit non-anonymously, that link is visible only to curators and is removed when a piece is published."],
-            ["Anonymity has limits.", "We can remove identifying data, but words themselves can sometimes be recognised. Please leave out names, places and details that could identify you or someone else. Curators may lightly edit pieces for this reason."],
-            ["Demonstration exhibits are fictional.", "Pieces marked “Fictional demonstration” were written by the museum to show how exhibits are displayed. They are not real visitor submissions."],
-            ["No comments. No messages.", "There are no public comments, likes, or direct messages here. Exhibits are for reading, not for reply."],
-          ].map(([t, d]) => (
+          {PRIVACY.map(([t, d]) => (
             <div key={t} className="grid gap-3 py-7 md:grid-cols-[16rem_1fr] md:gap-10">
               <dt className="display text-2xl text-umber">{t}</dt>
               <dd className="leading-relaxed text-brown-soft">{d}</dd>
@@ -51,8 +114,9 @@ export default function AboutPage() {
         <p className="mt-3 text-sm text-brown-soft">This museum is an archive, not a support service, and curators cannot respond to individual submissions.</p>
       </section>
 
-      <div className="mt-24 text-center">
+      <div className="mt-24 flex flex-col items-center justify-center gap-4 text-center sm:flex-row">
         <Link href="/museum" className="btn btn-primary">Enter the Museum</Link>
+        <Link href="/leave" className="btn btn-ghost">Leave Something Behind</Link>
       </div>
     </div>
   );

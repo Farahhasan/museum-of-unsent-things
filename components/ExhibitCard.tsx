@@ -1,8 +1,9 @@
 "use client";
 
 import type { Exhibit } from "@/lib/types";
-import { categoryLabel, formatDate, formatExhibitNumber } from "@/lib/taxonomy";
-import { useReader } from "./ReaderProvider";
+import Link from "next/link";
+import { categoryLabel, formatDate, formatExhibitNumber, readingTime } from "@/lib/taxonomy";
+import { exhibitHref } from "./ReaderProvider";
 
 const excerpt = (text: string, n = 170) => {
   const flat = text.replace(/\s+/g, " ").trim();
@@ -12,7 +13,7 @@ const excerpt = (text: string, n = 170) => {
 export function DemoBadge({ className = "", dark = false }: { className?: string; dark?: boolean }) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 text-[0.6rem] uppercase tracking-[0.2em] ${dark ? "text-[#c9b48f]" : "text-brown-soft"} ${className}`}
+      className={`inline-flex items-center gap-1.5 text-[0.66rem] uppercase tracking-[0.16em] ${dark ? "text-[#c9b48f]" : "text-brown-soft"} ${className}`}
       title="Written by the museum to demonstrate how exhibits are displayed. Not a real visitor submission."
     >
       <span aria-hidden className={`h-1 w-1 rounded-full ${dark ? "bg-[#c9b48f]" : "bg-rose-deep"}`} />
@@ -24,7 +25,7 @@ export function DemoBadge({ className = "", dark = false }: { className?: string
 function Plaque({ exhibit, dark = false }: { exhibit: Exhibit; dark?: boolean }) {
   return (
     <div className={`mt-5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-[0.65rem] uppercase tracking-[0.2em] ${dark ? "text-[#a89a85]" : "text-brown-soft"}`}>
-      <span>{categoryLabel(exhibit.category)}</span>
+      <span>{categoryLabel(exhibit.category)} · {readingTime(exhibit.body)}</span>
       <span>{formatDate(exhibit.dateAdded)}</span>
     </div>
   );
@@ -113,21 +114,19 @@ export default function ExhibitCard({
   className?: string;
   style?: React.CSSProperties;
 }) {
-  const { open } = useReader();
   return (
     <article className={`group ${className}`} style={style}>
-      <button
-        type="button"
-        onClick={() => open(exhibit)}
-        className="exhibit-trigger block w-full cursor-pointer text-left"
-        aria-label={`Exhibit ${formatExhibitNumber(exhibit.number)}: ${exhibit.title}. ${categoryLabel(exhibit.category)}. Open to read.`}
+      <Link
+        href={exhibitHref(exhibit)}
+        className="exhibit-trigger block w-full text-left"
+        aria-label={`Exhibit ${formatExhibitNumber(exhibit.number)}: ${exhibit.title}. ${categoryLabel(exhibit.category)}, ${readingTime(exhibit.body)}. Read this story.`}
       >
         <ExhibitArt exhibit={exhibit} compact={compact} />
         <div className="mt-5">
           <p className={`font-mono text-[0.65rem] tracking-[0.18em] ${dark ? "text-[#c9a46a]" : "text-rose-deep"}`}>{formatExhibitNumber(exhibit.number)}</p>
           <h3 className={`display mt-1 text-[1.6rem] ${dark ? "text-[#f0e7d8]" : "text-umber"} group-hover:italic`}>{exhibit.title}</h3>
         </div>
-      </button>
+      </Link>
       <Plaque exhibit={exhibit} dark={dark} />
       {exhibit.isDemo && <DemoBadge className="mt-2" dark={dark} />}
     </article>

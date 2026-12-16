@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { CATEGORIES, LIMITS, categoryBySlug } from "@/lib/taxonomy";
+import { CATEGORIES, LIMITS, categoryBySlug, categoryLabel, defaultPresentationFor, readingTime, wordCount } from "@/lib/taxonomy";
+import { ExhibitArt } from "@/components/ExhibitCard";
+import { ExhibitBody } from "@/components/ReaderProvider";
 import { privacyHints, validateSubmission, type ValidationErrors } from "@/lib/moderation";
 import { MODE, currentUserId, savePrivateEntry, submitForReview } from "@/lib/museum";
 import type { CategorySlug } from "@/lib/types";
@@ -26,6 +28,7 @@ export default function LeaveFlow() {
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState("");
   const [outcome, setOutcome] = useState<Outcome | null>(null);
+  const [showPreview, setShowPreview] = useState(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const ids = { title: useId(), body: useId(), cat: useId(), consent: useId(), anon: useId() };
 
@@ -119,7 +122,7 @@ export default function LeaveFlow() {
               const state = n === step ? "current" : n < step ? "done" : "todo";
               return (
                 <li key={name} className="flex items-center gap-3">
-                  <span aria-current={state === "current" ? "step" : undefined} className={state === "current" ? "text-umber" : state === "done" ? "text-rose-deep" : "text-beige"}>
+                  <span aria-current={state === "current" ? "step" : undefined} className={state === "current" ? "text-umber" : state === "done" ? "text-rose-deep" : "text-brown-soft"}>
                     <span className="font-serif text-base italic normal-case tracking-normal">{["i", "ii", "iii"][i]}.</span> {name}
                     <span className="sr-only">{state === "done" ? " (completed)" : state === "current" ? " (current step)" : ""}</span>
                   </span>
@@ -206,7 +209,9 @@ export default function LeaveFlow() {
               </div>
               <div id={`${ids.body}-help`} className="mt-3 flex flex-wrap justify-between gap-2 text-xs text-brown-soft">
                 <span>Please leave out names, places, and details that could identify you or anyone else.</span>
-                <span className="font-mono" aria-live="polite">{body.length.toLocaleString()} / {LIMITS.bodyMax.toLocaleString()}</span>
+                <span className="font-mono">
+                  {wordCount(body).toLocaleString()} {wordCount(body) === 1 ? "word" : "words"} · {body.length.toLocaleString()} / {LIMITS.bodyMax.toLocaleString()} characters
+                </span>
               </div>
               {errors.body && <p id={`${ids.body}-err`} className="mt-2 text-sm text-rose-deep">{errors.body}</p>}
               {hints.length > 0 && (
@@ -219,6 +224,31 @@ export default function LeaveFlow() {
                 </div>
               )}
             </div>
+
+            {body.trim().length > 0 && (
+              <div>
+                <button type="button" className="btn btn-ghost !px-5 !py-3" aria-expanded={showPreview} aria-controls="piece-preview" onClick={() => setShowPreview((v) => !v)}>
+                  {showPreview ? "Hide preview" : "Preview how it would look"}
+                </button>
+                {showPreview && (
+                  <div id="piece-preview" className="mt-6 grid gap-8 border border-beige/80 bg-ivory p-6 animate-fade-up md:grid-cols-[16rem_1fr] md:p-8">
+                    <div aria-hidden>
+                      <p className="eyebrow mb-3">On the gallery wall</p>
+                      <ExhibitArt
+                        compact
+                        exhibit={{ id: "preview", number: 0, title: title || "Untitled", body, category: category as CategorySlug, collection: cat.defaultCollection, presentation: defaultPresentationFor(cat.slug), dateAdded: new Date().toISOString(), isDemo: false }}
+                      />
+                    </div>
+                    <div>
+                      <p className="eyebrow">On its reading page · {readingTime(body)}</p>
+                      <p className="display mt-2 text-3xl text-umber">{title || "Untitled"}</p>
+                      <ExhibitBody text={body} className="mt-4 max-h-80 overflow-y-auto pr-2 font-serif text-lg leading-relaxed text-ink/85" />
+                      <p className="mt-4 text-xs text-brown-soft">This is only a preview. Nothing has been saved or sent. A curator chooses the final presentation.</p>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
 
             <div className="max-w-sm">
               <label htmlFor={ids.cat} className="eyebrow">Category <span className="normal-case tracking-normal">(optional to change)</span></label>
@@ -243,6 +273,13 @@ export default function LeaveFlow() {
           <p className="mx-auto mt-6 max-w-xl text-center font-serif text-2xl italic leading-relaxed text-brown">
             “Your words belong to you. You decide whether they become part of this museum.”
           </p>
+
+          <div className="mx-auto mt-10 flex max-w-xl flex-wrap items-baseline justify-between gap-3 border-y border-beige/80 py-4 text-sm text-brown-soft">
+            <span>
+              <span className="display text-xl text-umber">{title.trim() || "Untitled"}</span> · {category ? categoryLabel(category) : ""} · {wordCount(body)} words
+            </span>
+            <button type="button" className="text-[0.7rem] uppercase tracking-[0.2em] text-rose-deep hover:underline" onClick={() => setStep(2)}>Edit</button>
+          </div>
 
           <fieldset className="mt-12">
             <legend className="sr-only">Choose what happens to your words</legend>
@@ -308,9 +345,17 @@ export default function LeaveFlow() {
                 <p className="text-sm leading-relaxed text-brown-soft">You are not signed in, so this submission is not linked to any account.</p>
               )}
 
-              <p className="border-t border-beige/70 pt-5 text-xs leading-relaxed text-brown-soft">
-                <strong className="font-medium">About anonymity:</strong> we don’t ask for your name or store your IP address with your words. But no system can promise perfect anonymity — the words themselves can sometimes identify a person. Please remove anything you wouldn’t want recognised.
-              </p>
+              <div className="border-t border-beige/70 pt-5 text-xs leading-relaxed text-brown-soft">
+                <p className="font-medium text-brown">Before you submit, please know:</p>
+                <ul className="mt-2 list-disc space-y-1 pl-5">
+                  <li>A curator reads every piece before anything is published. Many pieces are not published.</li>
+                  <li>Curators may lightly edit your words to remove names, places or other identifying details.</li>
+                  <li>If published, your piece appears with no name, account or contact details.</li>
+                  <li>Once submitted, you can’t edit your piece. Because submissions are anonymous, we can’t confirm who wrote a piece, so please be sure before you send it.</li>
+                  <li>We don’t ask for your name and don’t save your IP address with your words. Our hosting providers keep short-lived technical logs (which can include IP addresses) for security, separately from what you write.</li>
+                  <li>No system can promise perfect anonymity — words themselves can sometimes identify a person. Remove anything you wouldn’t want recognised.</li>
+                </ul>
+              </div>
             </div>
           )}
 
@@ -321,7 +366,7 @@ export default function LeaveFlow() {
                   <legend className="font-medium text-umber">Keep it…</legend>
                   <div className="mt-3 space-y-2">
                     <label className="flex items-center gap-3"><input type="radio" name="where" checked={privateWhere === "device"} onChange={() => setPrivateWhere("device")} className="accent-[#2e221b]" /> only on this device</label>
-                    <label className="flex items-center gap-3"><input type="radio" name="where" checked={privateWhere === "account"} onChange={() => setPrivateWhere("account")} className="accent-[#2e221b]" /> in my account (visible only to me, on any device)</label>
+                    <label className="flex items-center gap-3"><input type="radio" name="where" checked={privateWhere === "account"} onChange={() => setPrivateWhere("account")} className="accent-[#2e221b]" /> in my account (shown only to me when I’m signed in, on any device)</label>
                   </div>
                 </fieldset>
               ) : (
@@ -361,14 +406,14 @@ export default function LeaveFlow() {
                 Your words are waiting at the curator’s desk. If they are placed on display, they will appear without any name attached.
               </p>
               <p className="mt-8 text-sm text-brown-soft">
-                Receipt <span className="font-mono text-umber">{outcome.receipt}</span> — for your own reference only. It cannot be used to look up or identify your submission.
+                Receipt <span className="font-mono text-umber">{outcome.receipt}</span> — a reference for your own records. It doesn’t contain your name or email.
               </p>
             </>
           ) : (
             <p className="mt-6 font-serif text-xl italic leading-relaxed text-brown">
               {outcome.where === "device"
                 ? "It rests on this device only. It was not sent to the museum, and no one else will read it here."
-                : "It rests in your account, visible only to you. It will never be reviewed or displayed."}
+                : "It rests in your account. The museum only ever shows it to you, when you’re signed in. It will never be reviewed or displayed."}
             </p>
           )}
           <div className="mt-12 flex flex-col items-center justify-center gap-4 sm:flex-row">

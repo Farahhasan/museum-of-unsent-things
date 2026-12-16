@@ -5,9 +5,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { DemoBadge } from "@/components/ExhibitCard";
 import { ExhibitBody } from "@/components/ReaderProvider";
 import SaveButton from "@/components/SaveButton";
+import Narrator from "@/components/Narrator";
 import { ArchiveLoader, EmptyState, ErrorState } from "@/components/States";
 import { randomExhibit } from "@/lib/museum";
-import { categoryLabel, collectionBySlug, formatDate, formatExhibitNumber } from "@/lib/taxonomy";
+import { categoryLabel, collectionBySlug, formatDate, formatExhibitNumber, readingTime } from "@/lib/taxonomy";
 import type { Exhibit } from "@/lib/types";
 
 /** One story at a time. No comments, no messaging, nothing else on the walls. */
@@ -43,7 +44,7 @@ export default function ListeningRoom() {
     <div className="relative min-h-[85vh] bg-[radial-gradient(ellipse_at_50%_0%,rgba(255,240,215,.9),transparent_60%)]">
       <div className="mx-auto max-w-2xl px-5 pb-10 pt-16 md:pt-24">
         <p className="eyebrow text-center">Wing II · The Listening Room</p>
-        <p className="mt-3 text-center font-serif text-lg italic text-brown-soft">One chair. One story. Stay as long as you like.</p>
+        <p className="mt-3 text-center font-serif text-lg italic text-brown-soft">One chair. One story. Read it, or let it be read to you.</p>
 
         <div aria-live="polite" className="mt-14">
           {state === "loading" && <ArchiveLoader label="Choosing a story for you…" />}
@@ -58,11 +59,14 @@ export default function ListeningRoom() {
               <header className="text-center ink-reveal">
                 <p className="font-mono text-xs tracking-[0.25em] text-rose-deep">{formatExhibitNumber(exhibit.number)}</p>
                 <h1 id="lr-title" ref={headingRef} tabIndex={-1} className="display mt-4 text-5xl text-umber md:text-6xl">{exhibit.title}</h1>
-                <p className="eyebrow mt-5">{categoryLabel(exhibit.category)} · {formatDate(exhibit.dateAdded)}</p>
+                <p className="eyebrow mt-5">{categoryLabel(exhibit.category)} · {readingTime(exhibit.body)} · {formatDate(exhibit.dateAdded)}</p>
                 {exhibit.isDemo && <DemoBadge className="mt-3 justify-center" />}
               </header>
               <div className="rule-ornament mx-auto my-12 max-w-[8rem]" aria-hidden><span className="font-serif text-brown-soft">❦</span></div>
               <ExhibitBody text={exhibit.body} className="font-serif text-[1.4rem] leading-[1.85] text-ink/90 animate-fade-up [animation-delay:.3s] md:text-[1.55rem]" />
+              <div className="mt-14">
+                <Narrator title={exhibit.title} text={exhibit.body} />
+              </div>
             </article>
           )}
         </div>
