@@ -138,6 +138,23 @@ Everything currently runs on **free plans**: GitHub, Vercel Hobby and Supabase F
 
 ---
 
+## 10. Getting found on Google
+
+The site already has a **sitemap** (`/sitemap.xml`) and tells search engines to skip private pages such as `/admin`. To ask Google to list it:
+
+1. Go to **https://search.google.com/search-console** and sign in with a Google account.
+2. Click **Add property**, choose **URL prefix**, enter `https://museum-of-unsent-things.vercel.app`, and click **Continue**.
+3. Choose the **HTML tag** method. Google shows a line like
+   `<meta name="google-site-verification" content="AbC123…" />`.
+   Copy only the code inside `content="…"`.
+4. In **Vercel → Settings → Environment Variables**, add:
+   - **Key:** `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION`
+   - **Value:** the code you copied (type **Config**, all environments)
+5. **Redeploy** (Deployments → ⋯ → Redeploy). When it shows **Ready**, go back to Google and click **Verify**.
+6. In Search Console, open **Sitemaps**, enter `sitemap.xml`, and click **Submit**.
+
+Google usually starts showing the site within a few days to a few weeks. Sharing the link elsewhere, for example on social media or a blog, helps Google find it sooner.
+
 ## 9. Before you share the museum widely
 
 - Read the **About → Privacy** page and make sure you're comfortable with every promise it makes. Ask Claude to change the wording if anything doesn't fit how you run the museum.
