@@ -5,6 +5,7 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { CATEGORIES, LIMITS, categoryBySlug, categoryLabel, defaultPresentationFor, readingTime, wordCount } from "@/lib/taxonomy";
 import { ExhibitArt } from "@/components/ExhibitCard";
 import { ExhibitBody } from "@/components/ReaderProvider";
+import { FORMATS, FORMAT_BY_CATEGORY } from "@/lib/formats";
 import { privacyHints, validateSubmission, type ValidationErrors } from "@/lib/moderation";
 import { MODE, currentUserId, savePrivateEntry, submitForReview } from "@/lib/museum";
 import type { CategorySlug } from "@/lib/types";
@@ -159,6 +160,7 @@ export default function LeaveFlow() {
                   <span className="font-serif text-sm italic text-rose-deep">{String(i + 1).padStart(2, "0")}</span>
                   <span className="display mt-2 block text-2xl text-umber">{c.name}</span>
                   <span className="mt-2 block text-sm leading-relaxed text-brown-soft">{c.prompt}</span>
+                  <span className="mt-4 block inv-label">Shown as {FORMATS.find((f) => f.value === FORMAT_BY_CATEGORY[c.slug])?.shownAs}</span>
                   <span aria-hidden className={`absolute right-5 top-5 h-3 w-3 rounded-full border border-brown/40 transition ${category === c.slug ? "bg-rose-deep border-rose-deep" : ""}`} />
                 </label>
               ))}
@@ -243,7 +245,7 @@ export default function LeaveFlow() {
                       <p className="eyebrow">On its reading page · {readingTime(body)}</p>
                       <p className="display mt-2 text-3xl text-umber">{title || "Untitled"}</p>
                       <ExhibitBody text={body} className="mt-4 max-h-80 overflow-y-auto pr-2 font-serif text-lg leading-relaxed text-ink/85" />
-                      <p className="mt-4 text-xs text-brown-soft">This is only a preview. Nothing has been saved or sent. A curator chooses the final presentation.</p>
+                      <p className="mt-4 text-xs text-brown-soft">This is only a preview. Nothing has been saved or sent. If published, it is shown as {FORMATS.find((f) => f.value === FORMAT_BY_CATEGORY[cat.slug])?.shownAs}, and your words are not changed to fit it.</p>
                     </div>
                   </div>
                 )}
@@ -313,6 +315,33 @@ export default function LeaveFlow() {
             </div>
           </fieldset>
 
+          <div className="mt-8 overflow-x-auto">
+            <table className="w-full min-w-[34rem] border-collapse text-left text-sm">
+              <caption className="eyebrow pb-3 text-left">What happens to your words</caption>
+              <thead>
+                <tr className="border-b border-gold/70 text-[0.68rem] uppercase tracking-[0.16em] text-brown-soft">
+                  <th scope="col" className="py-2 pr-4 font-normal"><span className="sr-only">Question</span></th>
+                  <th scope="col" className={`py-2 pr-4 font-normal ${choice === "review" ? "text-umber" : ""}`}>Submit for review</th>
+                  <th scope="col" className={`py-2 font-normal ${choice === "private" ? "text-umber" : ""}`}>Keep private</th>
+                </tr>
+              </thead>
+              <tbody className="align-top text-brown">
+                {[
+                  ["Who can read it?", "Everyone — but only if a curator approves it. It is shown without your name.", signedIn ? "Only you: on this device, or in your account when you’re signed in." : "Only you, on this device and in this browser."],
+                  ["Is it reviewed first?", "Yes, always. Many pieces are not published.", "Never. It is not sent to the curators."],
+                  ["Can you edit it later?", "No. Once sent it isn’t linked to you, so it can’t be changed.", "Yes, any time, in Kept Private."],
+                  ["Can you delete it?", "Not yourself — because it’s anonymous, we can’t confirm it’s yours.", "Yes, permanently, in Kept Private."],
+                ].map(([q, a, b]) => (
+                  <tr key={q} className="border-b border-gold/40">
+                    <th scope="row" className="py-3 pr-4 font-serif text-base font-normal italic text-umber">{q}</th>
+                    <td className="py-3 pr-4 leading-relaxed">{a}</td>
+                    <td className="py-3 leading-relaxed">{b}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
           {choice === "review" && (
             <div className="mt-8 space-y-5 border border-beige/80 bg-ivory p-7 animate-fade-up">
               <label htmlFor={ids.consent} className="flex cursor-pointer items-start gap-4">
@@ -351,7 +380,7 @@ export default function LeaveFlow() {
                   <li>A curator reads every piece before anything is published. Many pieces are not published.</li>
                   <li>Curators may lightly edit your words to remove names, places or other identifying details.</li>
                   <li>If published, your piece appears with no name, account or contact details.</li>
-                  <li>Once submitted, you can’t edit your piece. Because submissions are anonymous, we can’t confirm who wrote a piece, so please be sure before you send it.</li>
+                  <li>Once submitted, you can’t edit or withdraw your piece. Because submissions are anonymous, we can’t confirm who wrote a piece, so please be sure before you send it.</li>
                   <li>We don’t ask for your name and don’t save your IP address with your words. Our hosting providers keep short-lived technical logs (which can include IP addresses) for security, separately from what you write.</li>
                   <li>No system can promise perfect anonymity — words themselves can sometimes identify a person. Remove anything you wouldn’t want recognised.</li>
                 </ul>
@@ -371,7 +400,7 @@ export default function LeaveFlow() {
                 </fieldset>
               ) : (
                 <p>
-                  It will be kept in this browser’s storage. Anyone with access to this device and browser could read it, and clearing your browser data will erase it. You can view or delete it any time in <Link href="/private" className="underline">Kept private</Link>.
+                  It will be kept in this browser’s storage. Anyone with access to this device and browser could read it, and clearing your browser data will erase it. You can read, edit or delete it any time in <Link href="/private" className="underline">Kept private</Link>.
                 </p>
               )}
             </div>

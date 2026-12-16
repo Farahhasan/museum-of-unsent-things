@@ -7,7 +7,8 @@
  *   NEXT_PUBLIC_CREATOR_CONTACT_URL    e.g. a contact-form page → shows a link to that page
  * Until then, "Contact the Creator" leads to a short note on the About page. No address is invented.
  */
-export const CREATOR = { name: "Farah Hasan", nameArabic: "فرح حسن" };
+/** Public credit: first name only. */
+export const CREATOR = { name: "Farah" };
 
 const email = (process.env.NEXT_PUBLIC_CREATOR_CONTACT_EMAIL || "").trim();
 const url = (process.env.NEXT_PUBLIC_CREATOR_CONTACT_URL || "").trim();

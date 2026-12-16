@@ -6,15 +6,19 @@ import { ExhibitArt } from "@/components/ExhibitCard";
 import { ArchiveLoader, EmptyState, ErrorState } from "@/components/States";
 import { screenText } from "@/lib/moderation";
 import { MODE, approveSubmission, isModerator, listSubmissions, setSubmissionStatus } from "@/lib/museum";
-import { COLLECTIONS, PRESENTATIONS, categoryLabel, defaultPresentationFor, formatDate, formatExhibitNumber } from "@/lib/taxonomy";
+import { FORMATS, FORMAT_BY_CATEGORY } from "@/lib/formats";
+import { listWaitingWords, moderateWord } from "@/lib/guestbook";
+import { COLLECTIONS, categoryLabel, defaultPresentationFor, formatDate, formatExhibitNumber } from "@/lib/taxonomy";
 import type { CollectionSlug, ModerationStatus, Presentation, Submission } from "@/lib/types";
 import { useAsync } from "@/lib/useAsync";
 
-const TABS: { value: ModerationStatus; label: string }[] = [
+type Tab = ModerationStatus | "words";
+const TABS: { value: Tab; label: string }[] = [
   { value: "pending", label: "Awaiting review" },
   { value: "needs_changes", label: "On hold" },
   { value: "approved", label: "Published" },
   { value: "rejected", label: "Declined" },
+  { value: "words", label: "Guestbook words" },
 ];
 
 export default function AdminPage() {
@@ -30,8 +34,8 @@ export default function AdminPage() {
 }
 
 function Desk() {
-  const [tab, setTab] = useState<ModerationStatus>("pending");
-  const { data, loading, error, reload } = useAsync(() => listSubmissions(tab), [tab]);
+  const [tab, setTab] = useState<Tab>("pending");
+  const { data, loading, error, reload } = useAsync(() => (tab === "words" ? Promise.resolve([]) : listSubmissions(tab)), [tab]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selected = data?.find((s) => s.id === selectedId) ?? data?.[0] ?? null;
 
@@ -57,7 +61,7 @@ function Desk() {
             role="tab"
             aria-selected={tab === t.value}
             onClick={() => { setTab(t.value); setSelectedId(null); }}
-            className={`shrink-0 rounded-full px-4 py-2 text-[0.68rem] uppercase tracking-[0.16em] ${tab === t.value ? "bg-umber text-ivory" : "text-brown hover:bg-cream"}`}
+            className={`shrink-0 rounded-full px-4 py-2 text-[0.68rem] uppercase tracking-[0.16em] ${tab === t.value ? "bg-forest text-ivory" : "text-brown hover:bg-cream"}`}
           >
             {t.label}
           </button>
@@ -65,7 +69,9 @@ function Desk() {
       </div>
 
       <div role="tabpanel" className="mt-8">
-        {loading ? (
+        {tab === "words" ? (
+          <WordsPanel />
+        ) : loading ? (
           <ArchiveLoader label="Opening the queue…" />
         ) : error ? (
           <ErrorState message={error} onRetry={reload} />
@@ -108,7 +114,7 @@ function Review({ sub, onDone }: { sub: Submission; onDone: () => void }) {
   const [title, setTitle] = useState(sub.title);
   const [body, setBody] = useState(sub.body);
   const [collection, setCollection] = useState<CollectionSlug>(sub.suggestedCollection ?? "words-never-said");
-  const [presentation, setPresentation] = useState<Presentation>(defaultPresentationFor(sub.category));
+  const [presentation] = useState<Presentation>(defaultPresentationFor(sub.category));
   const [note, setNote] = useState(sub.moderationNote ?? "");
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
@@ -171,10 +177,9 @@ function Review({ sub, onDone }: { sub: Submission; onDone: () => void }) {
             </select>
           </div>
           <div>
-            <label className="eyebrow" htmlFor="rv-pres">Presentation</label>
-            <select id="rv-pres" className="field !text-lg" value={presentation} onChange={(e) => setPresentation(e.target.value as Presentation)} disabled={readOnly}>
-              {PRESENTATIONS.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
-            </select>
+            <p className="eyebrow">Shown as</p>
+            <p className="mt-2 font-serif text-lg text-umber">{FORMATS.find((f) => f.value === FORMAT_BY_CATEGORY[sub.category])?.shownAs}</p>
+            <p className="mt-1 text-xs text-brown-soft">Follows the kind of writing the visitor chose.</p>
           </div>
         </div>
         <div>
@@ -207,5 +212,42 @@ function Review({ sub, onDone }: { sub: Submission; onDone: () => void }) {
         <p className="mt-1 text-xs uppercase tracking-[0.18em] text-brown-soft">{categoryLabel(sub.category)} · Anonymous</p>
       </aside>
     </section>
+  );
+}
+
+/** Words typed by visitors in "A Word Before You Leave" wait here. Suggested words never need review. */
+function WordsPanel() {
+  const { data, loading, reload } = useAsync(() => listWaitingWords(), []);
+  const [msg, setMsg] = useState("");
+  async function decide(word: string, status: "approved" | "hidden") {
+    try {
+      await moderateWord(word, status);
+      setMsg(status === "approved" ? `“${word}” now appears in the guestbook.` : `“${word}” will not be shown.`);
+      reload();
+    } catch (x) {
+      setMsg(x instanceof Error ? x.message : "That word couldn't be updated.");
+    }
+  }
+  if (loading) return <ArchiveLoader label="Gathering the words…" />;
+  return (
+    <div className="max-w-2xl">
+      <p className="text-sm text-brown-soft">Words visitors typed themselves. Approve to show them in the guestbook, or hide them. No names or details are stored with any word.</p>
+      <p role="status" aria-live="polite" className="mt-3 text-sm text-umber">{msg}</p>
+      {!data?.length ? (
+        <EmptyState title="No words are waiting." />
+      ) : (
+        <ul className="mt-6 divide-y divide-gold/50 border-y border-gold/60">
+          {data.map((w) => (
+            <li key={w.word} className="flex flex-wrap items-center justify-between gap-4 py-4">
+              <span className="font-serif text-2xl italic text-umber">{w.word} <span className="font-sans text-xs not-italic text-brown-soft">×{w.times}</span></span>
+              <span className="flex gap-2">
+                <button type="button" className="btn btn-primary !px-4 !py-2" onClick={() => decide(w.word, "approved")}>Show</button>
+                <button type="button" className="btn btn-ghost !px-4 !py-2" onClick={() => decide(w.word, "hidden")}>Hide</button>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }

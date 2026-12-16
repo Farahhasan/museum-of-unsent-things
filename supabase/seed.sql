@@ -99,7 +99,7 @@ That's not a small record. That's undefeated.$x$, $x$card$x$, true, $x$2026-06-1
 You left a voicemail. You just said, "Nothing important. Only wanted to hear you."
 
 I'm sorry. Everything I was doing was less important than being heard by you. I've kept the voicemail. I play it when I need to remember what really matters.$x$, $x$envelope$x$, true, $x$2026-07-03$x$),
-  (21, $x$What the Garden Knew$x$, $x$other$x$, $x$words-never-said$x$, $x$I never told anyone that the reason I plant sunflowers every year is that the first summer after everything fell apart, one came up on its own in the cracked yard, from a seed a bird must have dropped.
+  (21, $x$What the Garden Knew$x$, $x$unsaid$x$, $x$words-never-said$x$, $x$I never told anyone that the reason I plant sunflowers every year is that the first summer after everything fell apart, one came up on its own in the cracked yard, from a seed a bird must have dropped.
 
 I didn't plant it. I didn't deserve it. It grew anyway.
 
@@ -111,7 +111,7 @@ I have moved house four times and it has come with me every time, in the same dr
 I don't remember the journey. I only remember that I was going somewhere I was nervous about, and that when I got there, it was all right.
 
 I think that's why I keep it. Proof that a frightening trip once ended well.$x$, $x$folded$x$, true, $x$2026-09-02$x$),
-  (23, $x$The List That Was Never Finished$x$, $x$letter$x$, $x$forgotten-drawer$x$, $x$Found at the back of the drawer, in pencil:
+  (23, $x$The List That Was Never Finished$x$, $x$other$x$, $x$forgotten-drawer$x$, $x$Found at the back of the drawer, in pencil:
 
 1. Learn to make the soup properly.
 2. Ask about the war.

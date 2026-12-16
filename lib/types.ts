@@ -18,7 +18,10 @@ export type CollectionSlug =
   | "forgotten-drawer"
   | "almost-forgot";
 
-/** How an exhibit is displayed in the gallery. */
+/** The physical form an exhibit takes: a letter looks like a letter, a note like a note. */
+export type ExhibitFormat = "letter" | "note" | "diary" | "memory" | "confession" | "archival";
+
+/** Older display setting chosen by curators. Kept for compatibility with the database. */
 export type Presentation = "glass" | "envelope" | "folded" | "framed" | "card" | "sealed";
 
 export type ModerationStatus = "pending" | "approved" | "rejected" | "needs_changes";
@@ -35,6 +38,8 @@ export interface Exhibit {
   dateAdded: string; // ISO date
   /** True for the museum's own fictional demonstration pieces. */
   isDemo: boolean;
+  /** Optional curator override; otherwise the format follows the kind of writing (category). */
+  format?: ExhibitFormat | null;
 }
 
 /** A submission waiting for (or after) moderation. Only ever visible to moderators. */

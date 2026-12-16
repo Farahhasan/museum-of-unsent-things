@@ -1,34 +1,29 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useState } from "react";
+import ClosingNote from "@/components/ClosingNote";
 import ExhibitCard from "@/components/ExhibitCard";
 import DiscoverButton from "@/components/DiscoverButton";
 import { exhibitHref } from "@/components/ReaderProvider";
 import { ArchiveLoader, EmptyState, ErrorState } from "@/components/States";
+import { FORMATS, formatOf } from "@/lib/formats";
 import { listExhibits } from "@/lib/museum";
-import { CATEGORIES, COLLECTIONS, categoryLabel } from "@/lib/taxonomy";
-import type { CategorySlug, CollectionSlug } from "@/lib/types";
+import { COLLECTIONS } from "@/lib/taxonomy";
+import type { CollectionSlug, ExhibitFormat } from "@/lib/types";
 import { useAsync } from "@/lib/useAsync";
 
-function useDebounced<T>(value: T, ms = 250) {
-  const [v, setV] = useState(value);
-  useEffect(() => {
-    const t = setTimeout(() => setV(value), ms);
-    return () => clearTimeout(t);
-  }, [value, ms]);
-  return v;
-}
-
+/** The gallery is for looking: browse the wall by the form a piece takes, or by room. */
 export default function Gallery() {
   const router = useRouter();
-  const ids = { q: useId(), col: useId() };
-  const [query, setQuery] = useState("");
-  const [category, setCategory] = useState<CategorySlug | "">("");
+  const roomId = useId();
+  const [format, setFormat] = useState<ExhibitFormat | "">("");
   const [collection, setCollection] = useState<CollectionSlug | "">("");
-  const dq = useDebounced(query);
-  const { data, loading, error, reload } = useAsync(() => listExhibits({ query: dq, category, collection }), [dq, category, collection]);
-  const filtered = Boolean(dq || category || collection);
+  const { data: all, loading, error, reload } = useAsync(() => listExhibits({ collection }), [collection]);
+  const data = all?.filter((e) => !format || formatOf(e) === format);
+  const filtered = Boolean(format || collection);
+  const present = new Set((all ?? []).map(formatOf));
 
   // Old deep links (/museum?exhibit=12) now go to the exhibit's own page.
   useEffect(() => {
@@ -37,74 +32,64 @@ export default function Gallery() {
   }, [router]);
 
   const clear = () => {
-    setQuery("");
-    setCategory("");
+    setFormat("");
     setCollection("");
   };
 
   return (
     <section aria-label="Exhibits" className="mx-auto max-w-7xl px-5 pb-10 md:px-10">
-      <div className="z-30 -mx-5 border-y border-beige/60 bg-ivory/90 px-5 py-5 backdrop-blur-md md:-mx-10 md:px-10 lg:sticky lg:top-[69px]">
-        <form role="search" aria-label="Gallery search and filters" onSubmit={(e) => e.preventDefault()} className="grid gap-4 md:grid-cols-[1fr_16rem_auto] md:items-end">
-          <div>
-            <label htmlFor={ids.q} className="eyebrow">Search the gallery</label>
-            <input
-              id={ids.q}
-              type="search"
-              className="field !py-2 !text-xl"
-              placeholder="a word, a title, or an exhibit number…"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-            />
-          </div>
-          <div>
-            <label htmlFor={ids.col} className="eyebrow">Collection</label>
-            <select id={ids.col} className="field !py-2 !text-lg" value={collection} onChange={(e) => setCollection(e.target.value as CollectionSlug | "")}>
-              <option value="">All collections</option>
-              {COLLECTIONS.map((c) => <option key={c.slug} value={c.slug}>{c.title}</option>)}
-            </select>
-          </div>
-          <DiscoverButton />
-        </form>
-
-        <div role="group" aria-label="Filter by category" className="-mx-1 mt-4 flex gap-1 overflow-x-auto pb-1">
-          {[{ slug: "" as const, label: "All categories" }, ...CATEGORIES.map((c) => ({ slug: c.slug, label: categoryLabel(c.slug) }))].map((c) => (
+      <div className="flex flex-col gap-5 border-y border-gold/60 py-5 lg:flex-row lg:items-end lg:justify-between">
+        <div role="group" aria-label="Show only one kind of exhibit" className="-mx-1 flex flex-wrap gap-1">
+          {[{ value: "" as const, plural: "Everything" }, ...FORMATS.filter((f) => present.has(f.value) || f.value === format)].map((f) => (
             <button
-              key={c.slug || "all"}
+              key={f.value || "all"}
               type="button"
-              aria-pressed={category === c.slug}
-              onClick={() => setCategory(c.slug)}
+              aria-pressed={format === f.value}
+              onClick={() => setFormat(f.value)}
               className={`shrink-0 rounded-full px-4 py-2 text-[0.68rem] uppercase tracking-[0.16em] transition-colors duration-300 ${
-                category === c.slug ? "bg-umber text-ivory" : "text-brown hover:bg-cream"
+                format === f.value ? "bg-forest text-ivory" : "text-brown hover:bg-ivory"
               }`}
             >
-              {c.label}
+              {f.plural}
             </button>
           ))}
         </div>
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
+          <div className="min-w-[14rem]">
+            <label htmlFor={roomId} className="eyebrow">Room</label>
+            <select id={roomId} className="field !py-1.5 !text-lg" value={collection} onChange={(e) => setCollection(e.target.value as CollectionSlug | "")}>
+              <option value="">Every room</option>
+              {COLLECTIONS.map((c) => <option key={c.slug} value={c.slug}>{c.roomNumber} · {c.title}</option>)}
+            </select>
+          </div>
+          <DiscoverButton />
+        </div>
       </div>
 
-      <div className="mt-8 flex items-baseline justify-between gap-4">
+      <div className="mt-6 flex flex-wrap items-baseline justify-between gap-4">
         <p role="status" aria-live="polite" className="font-serif text-lg italic text-brown-soft">
-          {loading ? "Searching the shelves…" : data ? `${data.length} ${data.length === 1 ? "exhibit" : "exhibits"} on display${filtered ? " for this search" : ""}` : ""}
+          {loading ? "Hanging the exhibits…" : data ? `${data.length} ${data.length === 1 ? "exhibit" : "exhibits"} on the wall` : ""}
         </p>
-        {filtered && (
-          <button type="button" onClick={clear} className="text-[0.7rem] uppercase tracking-[0.2em] text-rose-deep underline-offset-4 hover:underline">
-            Clear search
-          </button>
-        )}
+        <p className="text-sm text-brown-soft">
+          {filtered && (
+            <button type="button" onClick={clear} className="mr-5 text-[0.7rem] uppercase tracking-[0.2em] text-rose-deep underline-offset-4 hover:underline">
+              Show everything
+            </button>
+          )}
+          Looking for something specific? <Link href="/explore" className="underline underline-offset-4">Search the catalogue</Link>
+        </p>
       </div>
 
       {loading ? (
-        <ArchiveLoader label="Searching the shelves…" />
+        <ArchiveLoader label="Hanging the exhibits…" />
       ) : error ? (
         <ErrorState message={error} onRetry={reload} />
       ) : !data?.length ? (
         filtered ? (
-          <EmptyState title="Nothing on these walls matches.">
+          <EmptyState title="Nothing of this kind here yet.">
             <>
-              Try a softer word, another category, or{" "}
-              <button type="button" onClick={clear} className="underline underline-offset-4">clear the search</button>.
+              Try another room, or{" "}
+              <button type="button" onClick={clear} className="underline underline-offset-4">show everything</button>.
             </>
           </EmptyState>
         ) : (
@@ -113,11 +98,14 @@ export default function Gallery() {
           </EmptyState>
         )
       ) : (
-        <div className="mt-12 columns-1 gap-12 sm:columns-2 lg:columns-3 [column-fill:_balance]">
-          {data.map((e, i) => (
-            <ExhibitCard key={e.id} exhibit={e} className="mb-16 break-inside-avoid animate-fade-up" style={{ animationDelay: `${Math.min(i, 8) * 70}ms` }} />
-          ))}
-        </div>
+        <>
+          <div className="mt-12 columns-1 gap-12 sm:columns-2 lg:columns-3 [column-fill:_balance]">
+            {data.map((e, i) => (
+              <ExhibitCard key={e.id} exhibit={e} className="mb-16 break-inside-avoid animate-fade-up" style={{ animationDelay: `${Math.min(i, 8) * 70}ms` }} />
+            ))}
+          </div>
+          {!filtered && <ClosingNote className="mt-16" />}
+        </>
       )}
     </section>
   );

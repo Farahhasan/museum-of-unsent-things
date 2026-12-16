@@ -20,6 +20,7 @@ import type {
   CollectionSlug,
   Exhibit,
   ExhibitFilters,
+  ExhibitFormat,
   ModerationStatus,
   Presentation,
   PrivateEntry,
@@ -70,6 +71,7 @@ interface ExhibitRow {
   presentation: Presentation;
   is_demo: boolean;
   date_added: string;
+  format?: ExhibitFormat | null;
 }
 const fromRow = (r: ExhibitRow): Exhibit => ({
   id: r.id,
@@ -81,6 +83,7 @@ const fromRow = (r: ExhibitRow): Exhibit => ({
   presentation: r.presentation,
   isDemo: r.is_demo,
   dateAdded: r.date_added,
+  format: r.format ?? null,
 });
 
 function applyFilters(list: Exhibit[], f: ExhibitFilters = {}): Exhibit[] {
@@ -133,16 +136,21 @@ export async function getNeighbours(number: number): Promise<{ prev: Exhibit | n
   return { prev: all[(i - 1 + all.length) % all.length], next: all[(i + 1) % all.length], position: i + 1, total: all.length };
 }
 
-export async function randomExhibit(opts: { excludeNumber?: number; category?: CategorySlug; preferLetters?: boolean } = {}): Promise<Exhibit | null> {
+export async function randomExhibit(
+  opts: { excludeNumber?: number; exclude?: number[]; category?: CategorySlug; preferLetters?: boolean } = {},
+): Promise<Exhibit | null> {
   let pool = await allExhibits();
   if (opts.category) pool = pool.filter((e) => e.category === opts.category);
   if (opts.preferLetters) {
-    const letters = pool.filter((e) => ["letter", "apology", "thanks", "unsaid"].includes(e.category));
+    const letters = pool.filter((e) => ["letter", "future", "apology", "thanks", "unsaid"].includes(e.category));
     if (letters.length > 1) pool = letters;
   }
-  const choices = pool.filter((e) => e.number !== opts.excludeNumber);
-  const from = choices.length ? choices : pool;
-  return from.length ? from[Math.floor(Math.random() * from.length)] : null;
+  const skip = new Set([...(opts.exclude ?? []), ...(opts.excludeNumber != null ? [opts.excludeNumber] : [])]);
+  const fresh = pool.filter((e) => !skip.has(e.number));
+  // If every exhibit has been seen, start again — but still avoid the one just shown.
+  const from = fresh.length ? fresh : pool.filter((e) => e.number !== opts.excludeNumber);
+  const list = from.length ? from : pool;
+  return list.length ? list[Math.floor(Math.random() * list.length)] : null;
 }
 
 /* ----------------------------------------------------------------------------
@@ -227,12 +235,29 @@ export async function listPrivateEntries(): Promise<PrivateEntry[]> {
   return [...remote, ...local];
 }
 
+export async function updatePrivateEntry(entry: PrivateEntry, changes: { title: string; body: string }) {
+  const title = sanitise(changes.title) || "Untitled";
+  const body = sanitise(changes.body);
+  if (!body) throw new Error("An entry can't be empty. To remove it, delete it instead.");
+  if (entry.storage === "account") {
+    const sb = getSupabase();
+    if (!sb || !(await currentUserId())) throw new Error("Sign in to edit entries kept in your account.");
+    const { data, error } = await sb.from("private_entries").update({ title, body }).eq("id", entry.id).select("id");
+    if (error || !data?.length) throw new Error("This entry couldn't be updated. Nothing was changed.");
+    return;
+  }
+  const list = readLocal<PrivateEntry[]>(KEYS.privateEntries, []);
+  if (!list.some((e) => e.id === entry.id)) throw new Error("This entry is no longer on this device.");
+  writeLocal(KEYS.privateEntries, list.map((e) => (e.id === entry.id ? { ...e, title, body } : e)));
+}
+
 export async function deletePrivateEntry(entry: PrivateEntry) {
   if (entry.storage === "account") {
     const sb = getSupabase();
-    if (!sb) return;
-    const { error } = await sb.from("private_entries").delete().eq("id", entry.id);
-    if (error) throw new Error("That entry could not be removed.");
+    if (!sb || !(await currentUserId())) throw new Error("Sign in to delete entries kept in your account.");
+    const { data, error } = await sb.from("private_entries").delete().eq("id", entry.id).select("id");
+    // An empty result means nothing was removed (for example, signed in as someone else).
+    if (error || !data?.length) throw new Error("That entry could not be removed.");
     return;
   }
   writeLocal(KEYS.privateEntries, readLocal<PrivateEntry[]>(KEYS.privateEntries, []).filter((e) => e.id !== entry.id));
@@ -252,11 +277,30 @@ export async function toggleReadingList(exhibit: Exhibit): Promise<boolean> {
   writeLocal(KEYS.readingList, next);
 
   const sb = getSupabase();
-  if (sb && !exhibit.isDemo && (await currentUserId())) {
+  if (sb && MODE === "supabase" && (await currentUserId())) {
     if (saved) await sb.from("reading_list_items").delete().eq("exhibit_id", exhibit.id);
     else await sb.from("reading_list_items").upsert({ exhibit_id: exhibit.id });
   }
   return !saved;
+}
+
+/**
+ * When signed in, bring the account's saved exhibits onto this device, and save this device's
+ * list to the account, so the reading list follows the visitor between devices.
+ */
+export async function syncReadingList(): Promise<void> {
+  const sb = getSupabase();
+  if (!sb || MODE !== "supabase" || !(await currentUserId())) return;
+  const { data, error } = await sb.from("reading_list_items").select("exhibit_id");
+  if (error) return;
+  const exhibits = await allExhibits();
+  const byId = new Map(exhibits.map((e) => [e.id, e.number]));
+  const remote = (data ?? []).map((r) => byId.get(r.exhibit_id)).filter((n): n is number => typeof n === "number");
+  const local = getReadingList();
+  const merged = Array.from(new Set([...local, ...remote]));
+  if (merged.length !== local.length) writeLocal(KEYS.readingList, merged);
+  const missing = exhibits.filter((e) => local.includes(e.number) && !remote.includes(e.number));
+  if (missing.length) await sb.from("reading_list_items").upsert(missing.map((e) => ({ exhibit_id: e.id })));
 }
 
 /* ----------------------------------------------------------------------------

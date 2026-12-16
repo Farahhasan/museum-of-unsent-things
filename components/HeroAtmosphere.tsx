@@ -87,7 +87,7 @@ export default function HeroAtmosphere() {
           style={{ left: d.left, top: d.top, "--dur": `${d.dur}s`, "--delay": `${d.delay}s`, "--dx": `${d.dx}px`, "--dy": `${d.dy}px` } as React.CSSProperties}
         />
       ))}
-      <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-ivory to-transparent" />
+      <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-parchment to-transparent" />
     </div>
   );
 }

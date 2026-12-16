@@ -24,7 +24,7 @@ A plain-language guide for the museum's owner. No coding needed.
    - towns, schools and workplaces
    - emails, phone numbers and social media handles
    - very specific dates
-4. Choose a **Collection** and a **Presentation**, and check the preview on the right.
+4. Choose a **Collection** and check the preview on the right. How a story looks (letter, note, diary page, memory, typed confession or archive card) follows the kind of writing the visitor chose, so there's nothing to pick.
 5. Click one of these:
    - **Approve & publish**: the story appears in the gallery straight away.
    - **Put on hold**: you're unsure and want to come back to it later.
@@ -40,6 +40,8 @@ A plain-language guide for the museum's owner. No coding needed.
 **If a story mentions self-harm or not wanting to live**, the desk shows a wellbeing note. Submissions are anonymous, so you can't contact the writer. Don't publish methods or details. A gentle story about having survived a hard time can be fine. If in doubt, decline.
 
 The orange **⚑ screening notes** are hints, not decisions. You always decide.
+
+**Guestbook words.** On the Curator's Desk, the **Guestbook words** tab lists words visitors typed themselves for *A Word Before You Leave*. Click **Show** to add a word to the guestbook, or **Hide** to keep it out. Suggested words (Hope, Home, Forgiveness…) appear automatically and never need checking. Hide anything that is a name, rude, or not really a word.
 
 ---
 
@@ -105,6 +107,7 @@ To run a new one:
 **Current list:**
 - `0001_museum.sql`: the original setup
 - `0002_new_collections.sql`: adds *The Forgotten Drawer* and *The Things We Almost Forgot*
+- `0003_formats_guestbook.sql`: the guestbook (*A Word Before You Leave*), editing of kept-private entries, and corrections to two demonstration exhibits. **Until you run this, the guestbook shows "couldn't be opened" and editing private entries kept in an account won't work.**
 
 ## 5. Keep your accounts secure
 

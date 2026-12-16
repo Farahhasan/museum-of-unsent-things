@@ -17,7 +17,7 @@ export default function IntroCurtain() {
   if (!show) return null;
   return (
     <div
-      className="intro-curtain fixed inset-0 z-[60] grid place-items-center bg-umber text-ivory"
+      className="intro-curtain fixed inset-0 z-[60] grid place-items-center bg-forest text-ivory"
       role="presentation"
       onClick={() => setShow(false)}
     >

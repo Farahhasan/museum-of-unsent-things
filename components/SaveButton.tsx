@@ -2,13 +2,19 @@
 
 import { useEffect, useState } from "react";
 import type { Exhibit } from "@/lib/types";
-import { getReadingList, toggleReadingList } from "@/lib/museum";
+import { getReadingList, syncReadingList, toggleReadingList } from "@/lib/museum";
+
+let synced = false;
 
 export function useReadingList() {
   const [list, setList] = useState<number[]>([]);
   useEffect(() => {
     const sync = () => setList(getReadingList());
     sync();
+    if (!synced) {
+      synced = true;
+      syncReadingList().catch(() => {});
+    }
     window.addEventListener("mout:storage", sync);
     window.addEventListener("storage", sync);
     return () => {

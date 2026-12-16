@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { DemoBadge } from "@/components/ExhibitCard";
-import { ExhibitBody } from "@/components/ReaderProvider";
+import ExhibitDocument from "@/components/ExhibitDocument";
 import SaveButton from "@/components/SaveButton";
 import { randomExhibit } from "@/lib/museum";
-import { categoryLabel, collectionBySlug, formatDate, formatExhibitNumber } from "@/lib/taxonomy";
+import { formatLabel, formatOf } from "@/lib/formats";
+import { collectionBySlug, formatDate, formatExhibitNumber } from "@/lib/taxonomy";
 import type { Exhibit } from "@/lib/types";
 
 type Phase = "sealed" | "opening" | "open" | "reading";
@@ -88,6 +89,7 @@ export default function LetterExperience() {
               <button type="button" onClick={openLetter} disabled={phase !== "sealed"} className="btn btn-primary min-w-[14rem]" aria-busy={phase === "opening"}>
                 {phase === "sealed" ? "Open the Letter" : "Breaking the seal…"}
               </button>
+              {phase === "sealed" && !error && <p className="mt-5 font-hand text-2xl text-brown-soft">The seal has never been broken.</p>}
               {error && <p role="alert" className="mt-4 text-rose-deep">{error}</p>}
             </div>
           </div>
@@ -96,17 +98,11 @@ export default function LetterExperience() {
 
       {phase === "reading" && letter && (
         <div className="mx-auto max-w-2xl px-5 pb-10">
-          <article className="paper-aged reader-sheet relative px-7 py-12 text-left shadow-2xl sm:px-14 sm:py-16" aria-labelledby="letter-title">
-            <div aria-hidden className="pointer-events-none absolute inset-3 border border-brown/15" />
-            <header className="relative text-center">
-              <p className="font-mono text-xs tracking-[0.25em] text-rose-deep">{formatExhibitNumber(letter.number)}</p>
-              <h2 id="letter-title" ref={readingRef} tabIndex={-1} className="display mt-4 text-4xl text-umber md:text-5xl">{letter.title}</h2>
-              <p className="eyebrow mt-4">{categoryLabel(letter.category)} · {formatDate(letter.dateAdded)}</p>
-              {letter.isDemo && <DemoBadge className="mt-3" />}
-            </header>
-            <ExhibitBody text={letter.body} className="relative mt-10 font-hand text-[1.65rem] leading-[1.55] text-ink/90" />
-            <p className="relative mt-12 text-right font-serif italic text-brown-soft">— never sent</p>
-          </article>
+          <ExhibitDocument exhibit={letter} as="h2" headingId="letter-title" headingRef={readingRef} />
+          <p className="mt-8 text-center inv-label">
+            {formatExhibitNumber(letter.number)} · {formatLabel(formatOf(letter))} · never delivered · catalogued {formatDate(letter.dateAdded)}
+          </p>
+          {letter.isDemo && <div className="mt-2 flex justify-center"><DemoBadge /></div>}
 
           <div className="mt-12 flex flex-col items-center gap-4 sm:flex-row sm:flex-wrap sm:justify-center">
             <button type="button" className="btn btn-primary" onClick={another}>Find another letter</button>

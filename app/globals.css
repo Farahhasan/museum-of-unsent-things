@@ -1,24 +1,35 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ivory: #f8f3ea;
-  --color-cream: #f1e8d8;
-  --color-parchment: #e9dcc5;
-  --color-beige: #d9c8ad;
-  --color-rose: #c49a97;
-  --color-rose-deep: #8b5557;
-  --color-brown: #4a3427;
-  --color-brown-soft: #6e5442;
-  --color-umber: #2e221b;
+  /* Warm vintage literary palette */
+  --color-parchment: #e9dcc8;   /* antique parchment — the museum's walls */
+  --color-ivory: #f5ede0;       /* lighter paper for panels, and light text on dark rooms */
+  --color-cream: #efe4d3;
+  --color-beige: #d6b98c;       /* old gold — fine borders and rules */
+  --color-gold: #d6b98c;
+  --color-forest: #34483e;      /* deep forest green — navigation, structural bands */
+  --color-forest-deep: #293a32;
+  --color-terracotta: #a65d49;  /* muted terracotta — important actions */
+  --color-terracotta-deep: #9a5442;
+  --color-sage: #788b85;        /* dusty sage — secondary sections, decoration */
+  --color-sage-ink: #4f625c;
+  --color-sage-tint: #dde1d8;
+  --color-rose: #c99a8a;
+  --color-rose-deep: #8a4a39;   /* terracotta, darkened for readable small text */
+  --color-brown: #493a35;       /* ink brown — main text */
+  --color-brown-soft: #6b5650;
+  --color-umber: #3a2c28;       /* headings */
   --color-charcoal: #2a2724;
-  --color-ink: #2b211b;
+  --color-ink: #3a2e2a;
   --color-wax: #8c2f2a;
   --color-brass: #b48a54;
 
-  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-serif: "Cormorant Garamond", Georgia, serif;   /* literary headings */
+  --font-text: "EB Garamond", Georgia, serif;           /* long reading */
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-hand: "Caveat", "Bradley Hand", cursive;
-  --font-mono: ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --font-hand: "Caveat", "Bradley Hand", cursive;       /* notes and letter headings, sparingly */
+  --font-type: "Courier Prime", "Courier New", monospace; /* typewritten archive pieces */
+  --font-mono: "Courier Prime", ui-monospace, Menlo, monospace;
 
   --animate-fade-up: fade-up 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   --animate-fade-in: fade-in 0.7s ease both;
@@ -43,7 +54,7 @@
 
 html { scroll-behavior: smooth; }
 body {
-  background-color: var(--color-ivory);
+  background-color: var(--color-parchment);
   background-image: var(--paper-noise);
   color: var(--color-ink);
   font-family: var(--font-sans);
@@ -91,8 +102,10 @@ body {
   border: 1px solid transparent; cursor: pointer; user-select: none;
 }
 .btn:disabled { opacity: .5; cursor: not-allowed; }
-.btn-primary { background: var(--color-umber); color: var(--color-ivory); }
-.btn-primary:hover:not(:disabled) { background: var(--color-brown); box-shadow: 0 10px 30px -12px rgba(46,34,27,.6); }
+.btn-primary { background: var(--color-terracotta-deep); color: var(--color-ivory); }
+.btn-primary:hover:not(:disabled) { background: #85473a; box-shadow: 0 10px 30px -12px rgba(110,50,35,.55); }
+.btn-forest { background: var(--color-forest); color: var(--color-ivory); }
+.btn-forest:hover:not(:disabled) { background: var(--color-forest-deep); }
 .btn-ghost { border-color: color-mix(in srgb, var(--color-brown) 45%, transparent); color: var(--color-brown); background: transparent; }
 .btn-ghost:hover:not(:disabled) { background: color-mix(in srgb, var(--color-parchment) 60%, transparent); border-color: var(--color-brown); }
 .btn-light { border-color: rgba(248,243,234,.5); color: var(--color-ivory); }
@@ -209,7 +222,7 @@ body {
 }
 .ex-folded::after {
   content: ""; position: absolute; top: 0; right: 0; width: 2.2rem; height: 2.2rem;
-  background: linear-gradient(225deg, var(--color-ivory) 50%, #e8dcc6 50%);
+  background: linear-gradient(225deg, var(--color-parchment) 50%, #e8dcc6 50%);
   box-shadow: -2px 2px 4px rgba(46,34,27,.1);
 }
 
@@ -255,9 +268,9 @@ body {
  * ------------------------------------------------------------------------ */
 .hero-light {
   background:
-    radial-gradient(ellipse 60% 50% at 50% 38%, rgba(255,240,215,.95), transparent 70%),
-    radial-gradient(ellipse 80% 60% at 50% 110%, rgba(196,154,151,.28), transparent 70%),
-    linear-gradient(to bottom, #efe5d4, #f6efe3 60%, var(--color-ivory));
+    radial-gradient(ellipse 60% 50% at 50% 38%, rgba(250,238,215,.9), transparent 70%),
+    radial-gradient(ellipse 80% 60% at 50% 110%, rgba(120,139,133,.22), transparent 70%),
+    linear-gradient(to bottom, #e6d8c2, #ede2d0 60%, var(--color-parchment));
 }
 .fragment {
   position: absolute; will-change: transform, opacity; pointer-events: none;
@@ -357,8 +370,8 @@ body {
 }
 .capsule {
   border-radius: 999px 999px 1.2rem 1.2rem;
-  background: linear-gradient(160deg, #3a342e, #25211d);
-  box-shadow: inset 0 0 0 1px rgba(185,146,94,.45), 0 24px 40px -26px rgba(0,0,0,.8);
+  background: linear-gradient(160deg, #f6f2f7, #ddd4e3 70%, #cfc4d8);
+  box-shadow: inset 0 0 0 1px rgba(107,90,125,.35), inset 0 18px 30px -18px rgba(255,255,255,.9), 0 24px 40px -26px rgba(51,41,58,.55);
 }
 .capsule .brass { background: linear-gradient(90deg, #8a6838, #d4b07a 45%, #8a6838); }
 
@@ -368,7 +381,7 @@ body {
 }
 
 /* ---------------------------------------------------------------------------
- * Creator's note (About page) and Arabic text
+ * Creator's note (About page)
  * ------------------------------------------------------------------------ */
 .creator-letter {
   background-color: #f3eadb;
@@ -378,9 +391,145 @@ body {
     var(--paper-noise);
   box-shadow: 0 1px 0 rgba(255,255,255,.6) inset, 0 30px 60px -45px rgba(46,34,27,.45);
 }
-.arabic, :lang(ar) {
-  font-family: "Amiri", "Cormorant Garamond", serif;
-  font-style: normal;
-  letter-spacing: 0;
-  unicode-bidi: isolate;
+
+
+/* ===========================================================================
+ * EXHIBIT FORMATS — a letter looks like a letter, a note like a note…
+ * Shared by gallery cards (.card) and full reading pages (.doc).
+ * ======================================================================== */
+
+/* Small archival details, used sparingly */
+.inv-label {
+  font-family: var(--font-type); font-size: .66rem; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--color-brown-soft);
 }
+.museum-tag {
+  display: inline-flex; align-items: center; gap: .5rem;
+  padding: .3rem .7rem .3rem .9rem; background: #f1e6d0; border: 1px solid rgba(166,93,73,.25);
+  font-family: var(--font-type); font-size: .66rem; letter-spacing: .12em; text-transform: uppercase; color: #6b5650;
+  clip-path: polygon(.55rem 0, 100% 0, 100% 100%, .55rem 100%, 0 50%);
+}
+.museum-tag::before { content: ""; width: .3rem; height: .3rem; border-radius: 50%; background: var(--color-parchment); box-shadow: inset 0 0 0 1px rgba(73,58,53,.35); }
+.stamp {
+  display: inline-block; padding: .25rem .6rem; border: 1.5px solid currentColor; border-radius: 3px;
+  font-family: var(--font-type); font-size: .7rem; letter-spacing: .22em; text-transform: uppercase;
+  color: rgba(138,74,57,.85); transform: rotate(-6deg); opacity: .85;
+  mask-image: radial-gradient(circle at 30% 40%, #000 60%, rgba(0,0,0,.65) 61%, #000 75%);
+}
+.room-stamp {
+  display: inline-grid; place-items: center; width: 4.2rem; height: 4.2rem; border-radius: 50%;
+  border: 1.5px solid currentColor; outline: 1px solid currentColor; outline-offset: -6px;
+  font-family: var(--font-type); font-size: .58rem; letter-spacing: .14em; text-transform: uppercase; text-align: center; line-height: 1.25;
+  transform: rotate(-10deg); opacity: .8;
+}
+
+/* --- Letter: ivory correspondence paper, gently uneven edges, an envelope behind --- */
+.fmt-letter {
+  position: relative; background-color: #fbf6ec;
+  background-image:
+    linear-gradient(to bottom, transparent 33.2%, rgba(110,84,66,.07) 33.3%, rgba(255,255,255,.5) 33.6%, transparent 34%),
+    radial-gradient(ellipse at 0% 0%, rgba(214,185,140,.18), transparent 45%),
+    var(--paper-noise);
+  border-radius: 2px 4px 3px 2px / 3px 2px 4px 3px;
+  box-shadow: 0 1px 0 rgba(255,255,255,.7) inset, 0 0 0 1px rgba(166,120,80,.08), 0 24px 40px -30px rgba(46,34,27,.55);
+}
+.card .fmt-letter { padding: 1.6rem 1.6rem 4.6rem; }
+.card .letter-envelope {
+  position: absolute; left: -4%; right: -4%; bottom: -1rem; height: 4.4rem; z-index: 2;
+  background-color: #e8d6b6; background-image: var(--paper-noise);
+  box-shadow: 0 -2px 8px -4px rgba(46,34,27,.25), 0 18px 30px -22px rgba(46,34,27,.6);
+}
+.card .letter-envelope::before {
+  content: ""; position: absolute; inset: 0;
+  background:
+    linear-gradient(to top right, transparent 49.4%, rgba(110,84,66,.18) 50%, transparent 50.6%) left / 50% 100% no-repeat,
+    linear-gradient(to top left, transparent 49.4%, rgba(110,84,66,.18) 50%, transparent 50.6%) right / 50% 100% no-repeat;
+}
+.doc .fmt-letter { padding: clamp(1.75rem, 6vw, 4.5rem) clamp(1.4rem, 7vw, 5rem); }
+.letter-salutation { font-family: var(--font-hand); font-size: 1.9rem; line-height: 1.2; color: var(--color-ink); }
+
+/* --- Note: a small stationery slip, perforated where it was torn from the pad --- */
+.fmt-note {
+  position: relative; background-color: #f9efd3;
+  background-image: linear-gradient(to bottom, rgba(166,93,73,.18) 0 1px, transparent 1px), var(--paper-noise);
+  background-position: 0 2.6rem, 0 0; background-repeat: no-repeat, repeat; background-size: 100% 1px, auto;
+  -webkit-mask: radial-gradient(circle at 7px 0, transparent 3.5px, #000 4px) top / 14px 100% repeat-x;
+          mask: radial-gradient(circle at 7px 0, transparent 3.5px, #000 4px) top / 14px 100% repeat-x;
+  filter: drop-shadow(0 12px 14px rgba(46,34,27,.18)) drop-shadow(0 1px 1px rgba(46,34,27,.12));
+}
+.note-wrap { position: relative; padding-top: .75rem; }
+.note-wrap .tape {
+  position: absolute; left: 50%; top: .1rem; z-index: 2; width: 5.5rem; height: 1.4rem; transform: translateX(-50%) rotate(-3deg);
+  background: rgba(214,201,170,.6); box-shadow: 0 1px 2px rgba(46,34,27,.12);
+  clip-path: polygon(2% 0, 98% 4%, 100% 30%, 97% 60%, 100% 100%, 3% 96%, 0 70%, 2% 40%);
+}
+.card .fmt-note { padding: 1.4rem 1.5rem 1.6rem; }
+.doc .fmt-note { padding: clamp(1.75rem, 6vw, 3.25rem) clamp(1.4rem, 6vw, 3.25rem); }
+
+/* --- Diary: a journal page with ruled lines, a margin rule and the binding's shadow --- */
+.fmt-diary {
+  --line: 2.1rem;
+  position: relative; background-color: #f7f0e2;
+  background-image:
+    linear-gradient(to right, rgba(46,34,27,.16), transparent 1.4rem),
+    linear-gradient(to right, transparent 3rem, rgba(166,93,73,.28) 3rem, rgba(166,93,73,.28) calc(3rem + 1px), transparent calc(3rem + 1px), transparent calc(3rem + 4px), rgba(166,93,73,.2) calc(3rem + 4px), rgba(166,93,73,.2) calc(3rem + 5px), transparent calc(3rem + 5px)),
+    repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--line) - 1px), rgba(79,98,92,.2) calc(var(--line) - 1px), rgba(79,98,92,.2) var(--line)),
+    var(--paper-noise);
+  background-attachment: local;
+  box-shadow: 0 24px 40px -30px rgba(46,34,27,.55), 0 1px 2px rgba(46,34,27,.1);
+}
+.card .fmt-diary { --line: 1.6rem; padding: var(--line) 1.3rem var(--line) 3.9rem; }
+.doc .fmt-diary { padding: var(--line) clamp(1.2rem, 5vw, 3.5rem) calc(var(--line) * 2) clamp(3.8rem, 9vw, 5.5rem); }
+.diary-lines { line-height: var(--line); }
+.diary-lines p { margin: 0 0 var(--line); }
+.diary-lines p:last-child { margin-bottom: 0; }
+
+/* --- Memory: a print held in an album by photo corners, with a typed archive label --- */
+.fmt-memory { position: relative; background: #e2d4bc; background-image: var(--paper-noise); box-shadow: 0 24px 40px -30px rgba(46,34,27,.6); }
+.memory-print {
+  position: relative; background: #f8f2e6; background-image: radial-gradient(ellipse at 50% 40%, transparent 55%, rgba(150,110,70,.14)), var(--paper-noise);
+  border: .7rem solid #fbf8f1; box-shadow: 0 2px 6px rgba(46,34,27,.2);
+}
+.memory-print .corner { position: absolute; width: 1.3rem; height: 1.3rem; background: #3a2c28; opacity: .85; }
+.memory-print .corner.tl { left: -.95rem; top: -.95rem; clip-path: polygon(0 0, 100% 0, 0 100%); }
+.memory-print .corner.tr { right: -.95rem; top: -.95rem; clip-path: polygon(0 0, 100% 0, 100% 100%); }
+.memory-print .corner.bl { left: -.95rem; bottom: -.95rem; clip-path: polygon(0 0, 0 100%, 100% 100%); }
+.memory-print .corner.br { right: -.95rem; bottom: -.95rem; clip-path: polygon(100% 0, 0 100%, 100% 100%); }
+.card .fmt-memory { padding: 1.4rem 1.4rem 1.1rem; }
+.card .memory-print { padding: 1.2rem 1.2rem 1.3rem; }
+.doc .fmt-memory { padding: clamp(1.4rem, 5vw, 3rem); }
+.doc .memory-print { padding: clamp(1.4rem, 5vw, 3rem); }
+
+/* --- Confession: typewritten on plain paper, with a filing stamp --- */
+.fmt-confession {
+  position: relative; background-color: #f6f2ea; background-image: var(--paper-noise);
+  box-shadow: 0 22px 36px -30px rgba(46,34,27,.55), 0 0 0 1px rgba(73,58,53,.07);
+}
+.card .fmt-confession { padding: 1.6rem 1.5rem 1.5rem; }
+.doc .fmt-confession { padding: clamp(1.75rem, 6vw, 4rem) clamp(1.3rem, 6vw, 4rem); }
+.typewritten { font-family: var(--font-type); color: #3b302c; }
+
+/* --- Archival (default): an index card from the catalogue --- */
+.fmt-archival {
+  position: relative; background-color: #faf6ec;
+  background-image:
+    linear-gradient(to bottom, transparent 2.6rem, rgba(166,93,73,.45) 2.6rem, rgba(166,93,73,.45) calc(2.6rem + 1px), transparent calc(2.6rem + 1px)),
+    repeating-linear-gradient(to bottom, transparent 0, transparent 1.6rem, rgba(79,98,92,.17) 1.6rem, rgba(79,98,92,.17) calc(1.6rem + 1px)),
+    var(--paper-noise);
+  background-position: 0 0, 0 2.75rem, 0 0;
+  box-shadow: 0 18px 30px -24px rgba(46,34,27,.55), 0 1px 2px rgba(46,34,27,.1);
+}
+.card .fmt-archival { padding: .75rem 1.5rem 1.5rem; }
+.doc .fmt-archival { padding: .9rem clamp(1.3rem, 6vw, 3.5rem) clamp(1.75rem, 5vw, 3rem);
+  background-image: linear-gradient(to bottom, transparent 2.6rem, rgba(166,93,73,.45) 2.6rem, rgba(166,93,73,.45) calc(2.6rem + 1px), transparent calc(2.6rem + 1px)), var(--paper-noise); }
+
+/* Gallery card hover */
+.card { transition: transform .7s cubic-bezier(.2,.7,.2,1); }
+.exhibit-trigger:hover .card, .exhibit-trigger:focus-visible .card { transform: translateY(-5px); }
+.exhibit-trigger:focus-visible .card { outline: 2px solid var(--color-rose-deep); outline-offset: 6px; }
+
+/* Reading text sizes */
+.read-text { font-family: var(--font-text); font-size: clamp(1.12rem, 1rem + .45vw, 1.3rem); line-height: 1.8; }
+.read-type { font-family: var(--font-type); font-size: clamp(.95rem, .9rem + .2vw, 1.05rem); line-height: 1.95; }
+.read-hand { font-family: var(--font-hand); font-size: clamp(1.55rem, 1.35rem + .8vw, 1.9rem); line-height: 1.45; }
+.fmt-archival .punch { width: .7rem; height: .7rem; border-radius: 50%; background: var(--color-parchment); box-shadow: inset 0 1px 2px rgba(0,0,0,.25); }

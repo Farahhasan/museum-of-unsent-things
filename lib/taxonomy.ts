@@ -45,95 +45,105 @@ export interface Collection {
   /** Tailwind-friendly theme tokens used by the collection room. */
   theme: { bg: string; ink: string; accent: string; muted: string; dark?: boolean };
   roomNumber: string;
+  /** The room's colour identity, in words. */
+  atmosphere?: string;
 }
 
 export const COLLECTIONS: Collection[] = [
   {
     slug: "words-never-said",
+    atmosphere: "Warm parchment",
     title: "The Words We Never Said",
     subtitle: "Things people wanted to express but never did.",
     description:
-      "A salon wall of sentences that waited at the edge of a mouth and turned back. Hung close together, the way they gather inside a person.",
+      "Sentences that waited at the edge of a mouth and turned back. Hung close together, the way they gather inside a person.",
     curatorNote: "Read them slowly. Most of them were rehearsed for years.",
     layout: "salon",
-    theme: { bg: "#efe2dc", ink: "#3b2a26", accent: "#8b5557", muted: "#785f59" },
+    theme: { bg: "#efe3cc", ink: "#3a2c24", accent: "#8a4a39", muted: "#6b5848" },
     roomNumber: "Room I",
   },
   {
     slug: "letters-without-addresses",
+    atmosphere: "Dusty rose",
     title: "Letters Without Addresses",
     subtitle: "Letters that have no intended recipient.",
     description:
-      "Envelopes scattered across a writing table, sealed and unstamped. Some were written to someone; some to no one; some to everyone who might once have been someone.",
-    curatorNote: "No postal service in the world would know where to take these. That is why they are here.",
+      "Envelopes left on a writing table, sealed and unstamped. Some were written to someone, some to no one at all.",
+    curatorNote: "No postal service would know where to take these. That is why they are here.",
     layout: "scatter",
-    theme: { bg: "#f3ebdc", ink: "#3a2f24", accent: "#8d4f3a", muted: "#766655" },
+    theme: { bg: "#ecd8d2", ink: "#3b2a28", accent: "#87464a", muted: "#6e5452" },
     roomNumber: "Room II",
   },
   {
     slug: "dreams-left-behind",
+    atmosphere: "Muted blue",
     title: "The Dreams We Left Behind",
     subtitle: "Unfinished dreams and forgotten ambitions.",
     description:
-      "A darkened room where abandoned ambitions are lit one at a time, like distant lamps. None of them are failures. They are simply paused.",
-    curatorNote: "Several visitors have reported picking one of their own back up after leaving this room.",
+      "A darkened room where set-aside ambitions are lit one at a time, like distant lamps. None of them are failures. They are simply paused.",
+    curatorNote: "Some of these may yet be picked back up.",
     layout: "constellation",
-    theme: { bg: "#23201d", ink: "#efe6d6", accent: "#c9a46a", muted: "#a89a85", dark: true },
+    theme: { bg: "#27323d", ink: "#e9e4da", accent: "#c8b48a", muted: "#a9b2b8", dark: true },
     roomNumber: "Room III",
   },
   {
     slug: "thousand-thank-yous",
+    atmosphere: "Sage green",
     title: "A Thousand Thank-Yous",
     subtitle: "Gratitude that was never expressed.",
     description:
-      "An archive drawer of index cards, each one recording a kindness that was received and never acknowledged. Filed with care, in case they are ever collected.",
-    curatorNote: "The drawer is never full. We add new cards every week.",
+      "A drawer of kindnesses that were received and never acknowledged. Filed with care, in case they are ever collected.",
+    curatorNote: "The drawer is never full.",
     layout: "catalogue",
-    theme: { bg: "#f1eadb", ink: "#3d3224", accent: "#7f643c", muted: "#746651" },
+    theme: { bg: "#dfe4da", ink: "#2f3a33", accent: "#4d6358", muted: "#55625a" },
     roomNumber: "Room IV",
   },
   {
     slug: "if-i-could-go-back",
+    atmosphere: "Old gold",
     title: "If I Could Go Back",
     subtitle: "Reflections on moments from the past.",
     description:
-      "A long corridor of moments, arranged along a single line of time. Each marks a place where someone would like to stand again, just for a minute.",
+      "A corridor of moments along a single line of time. Each marks a place where someone would like to stand again, just for a minute.",
     curatorNote: "Walk it in either direction. Memory doesn't mind.",
     layout: "timeline",
-    theme: { bg: "#ece3d3", ink: "#3a2e22", accent: "#7c5f43", muted: "#706251" },
+    theme: { bg: "#ecdcb8", ink: "#3a2e20", accent: "#7a5a26", muted: "#66563e" },
     roomNumber: "Room V",
   },
   {
     slug: "dear-future-me",
+    atmosphere: "Faded lavender",
     title: "Dear Future Me",
     subtitle: "Messages written for another chapter of life.",
     description:
-      "A wall of small brass-fitted capsules, each holding a message addressed forward in time. They are opened here early, on the understanding that the future will forgive us.",
+      "Small capsules, each holding a message addressed forward in time — opened here early, on the understanding that the future will forgive us.",
     curatorNote: "If you are the future someone was writing to: they believed in you.",
     layout: "capsule",
-    theme: { bg: "#2b2723", ink: "#f0e7d8", accent: "#b9925e", muted: "#a5977f", dark: true },
+    theme: { bg: "#e4dde8", ink: "#33293a", accent: "#6b5a7d", muted: "#5f5566" },
     roomNumber: "Room VI",
   },
   {
     slug: "forgotten-drawer",
+    atmosphere: "Dark walnut",
     title: "The Forgotten Drawer",
     subtitle: "Small things kept for reasons no one remembers.",
     description:
-      "An old desk drawer, pulled open at last. Inside: notes folded too many times, ticket stubs, half-written lists — the small papers people couldn’t throw away and never quite explained.",
+      "An old desk drawer, pulled open at last: notes folded too many times, ticket stubs, half-written lists — small papers no one could throw away.",
     curatorNote: "Handle gently. Everything in here was kept on purpose, even if the purpose is lost.",
     layout: "drawer",
-    theme: { bg: "#e8ddc9", ink: "#3a2c20", accent: "#7b593b", muted: "#6d5e4b" },
+    theme: { bg: "#3a2a21", ink: "#efe4d2", accent: "#d6b98c", muted: "#c2b29c", dark: true },
     roomNumber: "Room VII",
   },
   {
     slug: "almost-forgot",
+    atmosphere: "Antique cream",
     title: "The Things We Almost Forgot",
     subtitle: "Memories caught just before they faded.",
     description:
-      "A room of fading pages. Each piece is a memory someone noticed slipping away and wrote down before it was gone. Step close and the words come back into focus.",
+      "Memories someone noticed slipping away and wrote down before they were gone. Step close and the words come back into focus.",
     curatorNote: "If one of these reminds you of something of your own, write it down tonight.",
     layout: "fading",
-    theme: { bg: "#f1ece4", ink: "#3b3330", accent: "#7c6361", muted: "#746763" },
+    theme: { bg: "#f3ead8", ink: "#3b3330", accent: "#7c6150", muted: "#6d6158" },
     roomNumber: "Room VIII",
   },
 ];

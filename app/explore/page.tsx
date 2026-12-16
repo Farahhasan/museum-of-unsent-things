@@ -7,8 +7,8 @@ export const metadata: Metadata = { title: "Explore Stories" };
 export default function ExplorePage() {
   return (
     <>
-      <PageIntro eyebrow="The Reading Room Catalogue" title="Explore Stories">
-        Search the archive by word, by category, by collection — or by the number on an exhibit’s plaque.
+      <PageIntro eyebrow="The catalogue" title="Explore Stories">
+        Search for a word you remember, a kind of writing, a theme, or the number on an exhibit’s label.
       </PageIntro>
       <Explorer />
     </>

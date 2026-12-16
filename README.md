@@ -20,7 +20,7 @@ With no environment variables the museum runs in **demo mode**. Everything works
 To connect a real back end:
 
 1. Create a Supabase project.
-2. Run each file in `supabase/migrations/` in order (`0001_museum.sql`, then `0002_new_collections.sql`) in the SQL editor. Each can safely be run more than once.
+2. Run each file in `supabase/migrations/` in order (`0001_museum.sql`, then `0002_new_collections.sql`, then `0003_formats_guestbook.sql`) in the SQL editor. Each can safely be run more than once.
 3. Optionally run `supabase/seed.sql` to load the 25 fictional demonstration exhibits.
 4. Copy `.env.example` to `.env.local` and fill in `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
 5. Enable **Email (magic link)** sign-in in Supabase Auth. Accounts are optional for visitors.
@@ -33,17 +33,18 @@ To connect a real back end:
 
 | Route | What it is |
 |---|---|
-| `/` | Cinematic entrance: drifting paper fragments, warm light, a one-time ink-line intro, how the museum works, and an *Exhibit of the week* |
-| `/museum` | **The Gallery.** Exhibits shown as glass cases, wax-sealed envelopes, folded notes, framed quotations, archive cards and sealed messages, each with its number, category and reading time. Keyword search, collection and category filters, and *Discover something unexpected* |
-| `/exhibit/[number]` | **Reading page for each story.** Previous/next exhibit, *Surprise me*, save to reading list, copy link, and optional narration with captions |
-| `/explore` | **Explore Stories.** Search by keyword, category, collection or exhibit number, with highlighted matches |
+| `/` | Entrance with a short introduction, *Exhibit of the week*, a few recent exhibits, three ways to explore, *An Exhibit You Weren't Looking For*, and the eight rooms (six shown, two behind a door) |
+| `/museum` | **The Gallery.** Visual browsing. Each exhibit takes the form of its writing: letters on correspondence paper, handwritten notes, diary pages, memories mounted like photographs, typewritten confessions, or archive cards. Filter by form or room, *Find me an exhibit*, and a gentle closing message at the end |
+| `/exhibit/[number]` | **Reading page for each exhibit**, in its own physical form, with a museum label. Previous/next exhibit, *Find me an exhibit*, save to reading list, copy link, and optional narration with captions |
+| `/explore` | **Explore Stories.** The catalogue: search by keyword, kind of writing, room, theme or exhibit number, plus an inventory of every exhibit number |
 | `/leave` | **Leave Something Behind.** Three steps: *what*, *write* (word counter, privacy check, preview), *decide* (submit anonymously for review, or keep private) |
 | `/collections`, `/collections/[slug]` | Eight collections, each with its own palette and layout: salon wall, writing table, darkened room of lamps, archive drawer, timeline corridor, time capsules, an old desk drawer (*The Forgotten Drawer*), and fading pages (*The Things We Almost Forgot*) |
 | `/listening-room` | One story at a time, with optional narration and captions (the browser's built-in voice). *Read another story*, *Explore its collection*, *Save to my reading list*. No comments, no messaging |
 | `/letter` | **The Letter That Never Arrived.** Break the seal, the flap opens, the letter rises: a random approved piece, different each time |
-| `/reading-list`, `/private` | The visitor's saved exhibits and kept-private entries |
-| `/admin` | **The Curator's Desk.** Moderation queue with advisory screening, light editing, collection and presentation choice, live preview, approve, hold or decline |
+| `/reading-list`, `/private` | The visitor's saved exhibits, and kept-private entries (which can be read, edited and deleted) |
+| `/admin` | **The Curator's Desk.** Moderation queue with advisory screening, light editing, collection choice, live preview, approve, hold or decline; approval of words typed into the guestbook |
 | `/account` | Optional magic-link sign-in |
+| `/a-word` | **A Word Before You Leave.** An anonymous guestbook of single words, with the museum's closing message |
 | `/about` | Philosophy, plain-language privacy notes, and a wellbeing note |
 
 ## Privacy and safety design

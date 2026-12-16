@@ -268,7 +268,7 @@ I'm sorry. Everything I was doing was less important than being heard by you. I'
   {
     number: 21,
     title: "What the Garden Knew",
-    category: "other",
+    category: "unsaid",
     collection: "words-never-said",
     presentation: "sealed",
     dateAdded: "2026-08-11",
@@ -296,7 +296,8 @@ I think that's why I keep it. Proof that a frightening trip once ended well.`,
   {
     number: 23,
     title: "The List That Was Never Finished",
-    category: "letter",
+    category: "other",
+    format: "note",
     collection: "forgotten-drawer",
     presentation: "card",
     dateAdded: "2026-09-20",

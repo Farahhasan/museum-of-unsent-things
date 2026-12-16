@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import ClosingNote from "@/components/ClosingNote";
 import ExhibitCard, { DemoBadge } from "@/components/ExhibitCard";
 import { exhibitHref } from "@/components/ReaderProvider";
 import { ArchiveLoader, EmptyState, ErrorState } from "@/components/States";
@@ -28,7 +29,7 @@ export default function CollectionRoom({ slug }: { slug: CollectionSlug }) {
         <Link href="/collections" className="text-[0.65rem] uppercase tracking-[0.3em]" style={{ color: c.theme.muted }}>
           ← All collections
         </Link>
-        <p className="mt-10 font-serif text-lg italic" style={{ color: c.theme.accent }}>{c.roomNumber}</p>
+        <p className="mt-10"><span className="room-stamp" style={{ color: c.theme.accent }}>{c.roomNumber.replace("Room ", "Room\u00a0")}<br />of VIII</span></p>
         <h1 className="display mt-3 text-5xl md:text-7xl">{c.title}</h1>
         <p className="mt-6 font-serif text-xl italic leading-relaxed md:text-2xl" style={{ color: c.theme.muted }}>{c.description}</p>
         <p className="mx-auto mt-8 max-w-md border-t pt-6 text-sm" style={{ borderColor: `${c.theme.accent}44`, color: c.theme.muted }}>
@@ -51,9 +52,11 @@ export default function CollectionRoom({ slug }: { slug: CollectionSlug }) {
         )}
       </div>
 
+      {idx === COLLECTIONS.length - 1 && <ClosingNote dark={dark} className="relative mt-28 px-5" />}
+
       <nav aria-label="Next room" className="relative mx-auto mt-28 max-w-7xl border-t px-5 pt-10 md:px-10" style={{ borderColor: `${c.theme.accent}33` }}>
         <Link href={`/collections/${next.slug}`} className="group flex flex-col items-end text-right">
-          <span className="eyebrow" style={{ color: c.theme.muted }}>Continue to {next.roomNumber}</span>
+          <span className="eyebrow" style={{ color: c.theme.muted }}>{idx === COLLECTIONS.length - 1 ? `Back to the beginning · ${next.roomNumber}` : `Continue to ${next.roomNumber}`}</span>
           <span className="display mt-2 text-4xl transition group-hover:italic">{next.title} →</span>
         </Link>
       </nav>
@@ -80,7 +83,7 @@ function Layout({ layout, exhibits, accent, muted, dark }: { layout: string; exh
         <div className="grid gap-x-10 gap-y-16 sm:grid-cols-2 lg:grid-cols-3">
           {exhibits.map((e, i) => (
             <div key={e.id} className="animate-fade-up" style={{ transform: `rotate(${[-3, 2, -1.5, 3, -2.5, 1][i % 6]}deg) translateY(${[0, 24, 8, 30, 0, 16][i % 6]}px)`, animationDelay: `${i * 90}ms` }}>
-              <ExhibitCard exhibit={{ ...e, presentation: "envelope" }} />
+              <ExhibitCard exhibit={e} variant="envelope" />
             </div>
           ))}
         </div>
@@ -154,7 +157,7 @@ function Layout({ layout, exhibits, accent, muted, dark }: { layout: string; exh
     case "drawer":
       return (
         <div className="mx-auto max-w-6xl">
-          <div className="rounded-sm p-5 shadow-[inset_0_10px_30px_rgba(0,0,0,.45)] md:p-10" style={{ background: "linear-gradient(180deg,#5a4130,#3f2d21)" }}>
+          <div className="rounded-sm p-5 shadow-[inset_0_10px_30px_rgba(0,0,0,.45)] md:p-10" style={{ background: "linear-gradient(180deg,#6e513c,#4d3829)", boxShadow: "inset 0 10px 30px rgba(0,0,0,.45), 0 0 0 1px rgba(214,185,140,.25)" }}>
             <div aria-hidden className="mx-auto -mt-2 mb-8 h-3 w-24 rounded-full bg-gradient-to-b from-[#c9a46a] to-[#7d5a3c] shadow md:mb-10" />
             <ul className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
               {exhibits.map((e, i) => (
@@ -204,7 +207,7 @@ function Layout({ layout, exhibits, accent, muted, dark }: { layout: string; exh
                 <span className="capsule relative mx-auto flex h-64 w-full max-w-[11rem] flex-col items-center justify-end overflow-hidden px-4 pb-6 transition-transform duration-700 group-hover:-translate-y-2">
                   <span aria-hidden className="absolute inset-x-0 top-0 h-1/2" style={{ background: `radial-gradient(circle at 50% 30%, ${accent}33, transparent 70%)` }} />
                   <span aria-hidden className="brass absolute inset-x-0 top-[58%] h-1.5" />
-                  <span className="relative font-mono text-[0.6rem] tracking-[0.2em]" style={{ color: accent }}>{formatExhibitNumber(e.number)}</span>
+                  <span className="relative font-mono text-[0.62rem] tracking-[0.2em]" style={{ color: accent }}>{formatExhibitNumber(e.number)}</span>
                   <span className="display relative mt-2 text-xl leading-tight">{e.title}</span>
                 </span>
                 <span className="mt-4 block text-[0.62rem] uppercase tracking-[0.2em]" style={{ color: muted }}>Sealed {formatDate(e.dateAdded)}</span>

@@ -7,8 +7,8 @@ export const metadata: Metadata = { title: "The Gallery" };
 export default function MuseumPage() {
   return (
     <>
-      <PageIntro eyebrow="Wing I · The Gallery" title={<>The Gallery</>}>
-        Every piece on these walls was once kept quietly by someone. Step closer to read.
+      <PageIntro eyebrow="Wing I" title={<>The Gallery</>}>
+        Every exhibit has a story. Some are only a few words long. Others take a little longer to unfold. Take your time.
       </PageIntro>
       <Gallery />
     </>

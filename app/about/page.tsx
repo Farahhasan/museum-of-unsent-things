@@ -11,7 +11,15 @@ const PRIVACY: [string, string][] = [
   ],
   [
     "Private means private.",
-    "If you choose “Keep private” without signing in, your words stay in this browser on this device and are never sent to the museum. If you’re signed in and choose to keep a piece in your account, it is stored in our database and the website only ever shows it to you. Private entries are never reviewed, searched or displayed, and there is no way for them to enter the gallery.",
+    "If you choose “Keep private” without signing in, your words stay in this browser on this device and are never sent to the museum. If you’re signed in and keep a piece in your account, it is stored in our database and the website only ever shows it to you. Private entries are never reviewed, searched or displayed, and there is no way for them to enter the gallery.",
+  ],
+  [
+    "You can change or remove private entries.",
+    "In Kept Private you can edit or permanently delete anything you kept, whether it is on this device or in your account. Deleting it removes it — there is no hidden copy.",
+  ],
+  [
+    "Public submissions can’t be edited afterwards.",
+    "Once a piece is sent for review it isn’t linked to you, so you can’t edit or withdraw it yourself, and we can’t confirm who wrote it. Please be sure before you send it.",
   ],
   [
     "We don’t attach names.",
@@ -23,11 +31,15 @@ const PRIVACY: [string, string][] = [
   ],
   [
     "Anonymity has limits.",
-    "We can keep names off your words, but words themselves can sometimes be recognised. Please leave out names, places and details that could identify you or someone else. Curators may lightly edit pieces for this reason. Because submissions are anonymous, we can’t confirm who wrote a piece, so please be sure before you submit.",
+    "We can keep names off your words, but words themselves can sometimes be recognised. Please leave out names, places and details that could identify you or someone else. Curators may lightly edit pieces for this reason.",
+  ],
+  [
+    "A word before you leave.",
+    "Words left in the guestbook are stored with no name, account or contact detail, and are shown only as part of a shared collection of words. Words you type yourself are read by a curator before they appear.",
   ],
   [
     "Your reading list stays with you.",
-    "Saved stories are kept in your browser. If you’re signed in, they are also saved to your account so they can follow you between devices.",
+    "Saved exhibits are kept in your browser. If you’re signed in, they are also saved to your account and brought back when you sign in on another device.",
   ],
   [
     "Narration uses your own device.",
@@ -63,14 +75,9 @@ export default function AboutPage() {
       <section aria-labelledby="why-h" className="mt-24">
         <p className="eyebrow">Why a museum?</p>
         <h2 id="why-h" className="display mt-3 text-4xl text-umber">Because these things are worth keeping</h2>
-        <div className="mt-8 space-y-5 text-lg leading-relaxed text-brown">
-          <p>
-            Museums keep the objects a culture decides are worth remembering. But most of what shapes a life never becomes an object. It is a thank-you that arrived too late, an apology that stayed in a drafts folder, a dream put down quietly so that something more sensible could be picked up.
-          </p>
-          <p>
-            Here, those things are treated with the same care as anything behind glass: numbered, placed in a collection, lit gently, and left in peace. Writing them down can be a kind of release. Reading someone else’s can be a reminder that you were never the only one.
-          </p>
-        </div>
+        <p className="mt-8 font-text text-lg leading-relaxed text-brown">
+          Museums keep what a culture decides is worth remembering. Here, the small unspoken things are given the same care as anything behind glass: numbered, placed in a room, lit gently, and left in peace. Reading someone else’s can be a reminder that you were never the only one.
+        </p>
       </section>
 
       <section aria-labelledby="how-h" className="mt-24">
@@ -97,7 +104,7 @@ export default function AboutPage() {
       <section id="privacy" aria-labelledby="privacy-h" className="mt-24 scroll-mt-28">
         <p className="eyebrow">How we care for your words</p>
         <h2 id="privacy-h" className="display mt-3 text-4xl text-umber">Privacy, plainly</h2>
-        <dl className="mt-10 divide-y divide-beige/80 border-y border-beige/80">
+        <dl className="mt-10 divide-y divide-gold/50 border-y border-gold/60">
           {PRIVACY.map(([t, d]) => (
             <div key={t} className="grid gap-3 py-7 md:grid-cols-[16rem_1fr] md:gap-10">
               <dt className="display text-2xl text-umber">{t}</dt>
@@ -107,7 +114,7 @@ export default function AboutPage() {
         </dl>
       </section>
 
-      <section id="care" aria-labelledby="care-h" className="mt-24 scroll-mt-28 border-l-2 border-rose-deep/50 bg-cream/60 px-8 py-10">
+      <section id="care" aria-labelledby="care-h" className="mt-24 scroll-mt-28 border-l-2 border-sage bg-sage-tint/80 px-8 py-10">
         <h2 id="care-h" className="display text-3xl text-umber">If something here is heavy</h2>
         <p className="mt-4 leading-relaxed text-brown">
           Writing things down can bring up a lot. If you are in distress or thinking about harming yourself, please contact someone you trust, your local emergency number, or a crisis line in your country. You don’t have to carry it alone, and you don’t have to put it into words first.

@@ -6,7 +6,9 @@ import "@fontsource/cormorant-garamond/500.css";
 import "@fontsource/inter/400.css";
 import "@fontsource/inter/500.css";
 import "@fontsource/caveat/400.css";
-import "@fontsource/amiri/400.css"; // Arabic script, downloaded only where Arabic text appears
+import "@fontsource/eb-garamond/400.css";
+import "@fontsource/eb-garamond/400-italic.css";
+import "@fontsource/courier-prime/400.css";
 import "./globals.css";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
@@ -30,7 +32,7 @@ export const metadata: Metadata = {
   verification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION } : undefined,
 };
 
-export const viewport: Viewport = { themeColor: "#f8f3ea" };
+export const viewport: Viewport = { themeColor: "#34483e" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

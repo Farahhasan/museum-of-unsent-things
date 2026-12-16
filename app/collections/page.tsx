@@ -9,7 +9,7 @@ export default function CollectionsPage() {
   return (
     <>
       <PageIntro eyebrow="The permanent collections" title="Collections">
-        Eight rooms, each arranged in its own way — a salon wall, a writing table, a darkened room of lamps, an archive drawer, a corridor of time, a wall of capsules, an old desk drawer, and a room of fading pages.
+        Each room is arranged in its own way, and lit in its own colour. Step into one.
       </PageIntro>
       <div className="mx-auto grid max-w-7xl gap-8 px-5 md:grid-cols-2 md:px-10 lg:grid-cols-3">
         {COLLECTIONS.map((c, i) => (
@@ -22,7 +22,7 @@ export default function CollectionsPage() {
             <div aria-hidden className="absolute inset-4 border transition-all duration-700 group-hover:inset-3" style={{ borderColor: `${c.theme.accent}55` }} />
             <CollectionEmblem layout={c.layout} color={c.theme.accent} />
             <div className="relative">
-              <p className="font-serif text-sm italic" style={{ color: c.theme.accent }}>{c.roomNumber}</p>
+              <p className="font-serif text-sm italic" style={{ color: c.theme.accent }}>{c.roomNumber}<span className="ml-2 font-mono text-[0.6rem] not-italic uppercase tracking-[0.16em]" style={{ color: c.theme.muted }}>· {c.atmosphere}</span></p>
               <h2 className="display mt-2 text-[2.2rem] leading-tight group-hover:italic">{c.title}</h2>
               <p className="mt-3 text-sm leading-relaxed" style={{ color: c.theme.muted }}>{c.subtitle}</p>
               <span className="mt-6 inline-block text-[0.68rem] uppercase tracking-[0.25em] transition-transform duration-500 group-hover:translate-x-2">Enter the room →</span>
