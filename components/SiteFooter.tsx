@@ -26,6 +26,7 @@ export default function SiteFooter() {
           <p className="eyebrow mb-4 !text-gold">Yours</p>
           <ul className="space-y-2 text-sm text-ivory/85">
             <li><Link className="link-underline" href="/leave">Leave something behind</Link></li>
+            <li><Link className="link-underline" href="/confessions">The confessions wing</Link></li>
             <li><Link className="link-underline" href="/reading-list">Your reading list</Link></li>
             <li><Link className="link-underline" href="/private">Kept private</Link></li>
             <li><Link className="link-underline" href="/about#privacy">Privacy &amp; care</Link></li>

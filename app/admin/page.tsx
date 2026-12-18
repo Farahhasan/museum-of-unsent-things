@@ -8,17 +8,19 @@ import { screenText } from "@/lib/moderation";
 import { MODE, approveSubmission, isModerator, listSubmissions, setSubmissionStatus } from "@/lib/museum";
 import { FORMATS, FORMAT_BY_CATEGORY } from "@/lib/formats";
 import { listWaitingWords, moderateWord } from "@/lib/guestbook";
+import { MOODS, SIGNALS, listConfessionsForReview, moderateConfession, type ReviewConfession } from "@/lib/confessions";
 import { COLLECTIONS, categoryLabel, defaultPresentationFor, formatDate, formatExhibitNumber } from "@/lib/taxonomy";
 import type { CollectionSlug, ModerationStatus, Presentation, Submission } from "@/lib/types";
 import { useAsync } from "@/lib/useAsync";
 
-type Tab = ModerationStatus | "words";
+type Tab = ModerationStatus | "words" | "confessions";
 const TABS: { value: Tab; label: string }[] = [
   { value: "pending", label: "Awaiting review" },
   { value: "needs_changes", label: "On hold" },
   { value: "approved", label: "Published" },
   { value: "rejected", label: "Declined" },
   { value: "words", label: "Guestbook words" },
+  { value: "confessions", label: "Confessions" },
 ];
 
 export default function AdminPage() {
@@ -35,7 +37,7 @@ export default function AdminPage() {
 
 function Desk() {
   const [tab, setTab] = useState<Tab>("pending");
-  const { data, loading, error, reload } = useAsync(() => (tab === "words" ? Promise.resolve([]) : listSubmissions(tab)), [tab]);
+  const { data, loading, error, reload } = useAsync(() => (tab === "words" || tab === "confessions" ? Promise.resolve([]) : listSubmissions(tab)), [tab]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selected = data?.find((s) => s.id === selectedId) ?? data?.[0] ?? null;
 
@@ -71,6 +73,8 @@ function Desk() {
       <div role="tabpanel" className="mt-8">
         {tab === "words" ? (
           <WordsPanel />
+        ) : tab === "confessions" ? (
+          <ConfessionsPanel />
         ) : loading ? (
           <ArchiveLoader label="Opening the queue…" />
         ) : error ? (
@@ -246,6 +250,72 @@ function WordsPanel() {
               </span>
             </li>
           ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+/** Confessions from the Confessions Wing wait here. Nothing appears on the wall until a curator shows it. */
+function ConfessionsPanel() {
+  const [status, setStatus] = useState<ReviewConfession["status"]>("pending");
+  const { data, loading, error, reload } = useAsync(() => listConfessionsForReview(status), [status]);
+  const [msg, setMsg] = useState("");
+  async function decide(c: ReviewConfession, next: ReviewConfession["status"]) {
+    try {
+      await moderateConfession(c.id, next);
+      setMsg(next === "approved" ? "Shown on the wall." : next === "hidden" ? "Hidden. It will not be shown." : "Returned to the queue.");
+      reload();
+    } catch (x) {
+      setMsg(x instanceof Error ? x.message : "That confession couldn't be updated.");
+    }
+  }
+  return (
+    <div className="max-w-3xl">
+      <p className="text-sm text-brown-soft">
+        Anonymous confessions from the Confessions Wing. Hide anything that names or clearly points to a real person (names, desks, initials, teams), anything unkind, and anything that isn’t really a confession. Guesses and reactions are private to each writer and never appear here.
+      </p>
+      <div className="mt-5 flex gap-2" role="group" aria-label="Confession status">
+        {(["pending", "approved", "hidden"] as const).map((s) => (
+          <button key={s} type="button" aria-pressed={status === s} onClick={() => { setStatus(s); setMsg(""); }} className={`border px-3 py-1.5 text-[0.68rem] uppercase tracking-[0.16em] ${status === s ? "border-umber bg-umber text-ivory" : "border-beige text-brown hover:bg-cream"}`}>
+            {s === "pending" ? "Waiting" : s === "approved" ? "On the wall" : "Hidden"}
+          </button>
+        ))}
+      </div>
+      <p role="status" aria-live="polite" className="mt-3 text-sm text-umber">{msg}</p>
+      {loading ? (
+        <ArchiveLoader label="Opening the confessions…" />
+      ) : error ? (
+        <ErrorState message={error} onRetry={reload} />
+      ) : !data?.length ? (
+        <EmptyState title={status === "pending" ? "No confessions are waiting." : "Nothing here."} />
+      ) : (
+        <ul className="mt-4 space-y-4">
+          {data.map((c) => {
+            const flags = screenText(`${c.body}\n${c.song ?? ""}`);
+            return (
+              <li key={c.id} className="border border-beige bg-ivory p-5">
+                <p className="eyebrow !text-[0.58rem]">{MOODS.find((m) => m.value === c.mood)?.label} · {formatDate(c.createdAt)}</p>
+                <p className="mt-2 font-text text-lg leading-relaxed text-umber">{c.body}</p>
+                {(c.song || c.signal) && (
+                  <p className="mt-2 text-sm text-brown-soft">
+                    {c.song && <>Song: {c.song}. </>}
+                    {c.signal && <>Signal: {SIGNALS.find((s) => s.value === c.signal)?.phrase} on {c.day}.</>}
+                  </p>
+                )}
+                {flags.length > 0 && (
+                  <ul className="mt-2 text-xs text-rose-deep">
+                    {flags.map((f) => <li key={f.kind}>⚑ {f.label}{f.excerpt ? `: ${f.excerpt}` : ""}</li>)}
+                  </ul>
+                )}
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {c.status !== "approved" && <button type="button" className="btn btn-primary !px-4 !py-2" onClick={() => decide(c, "approved")}>Show on the wall</button>}
+                  {c.status !== "hidden" && <button type="button" className="btn btn-ghost !px-4 !py-2 !text-rose-deep" onClick={() => decide(c, "hidden")}>Hide</button>}
+                  {c.status !== "pending" && <button type="button" className="btn btn-ghost !px-4 !py-2" onClick={() => decide(c, "pending")}>Return to queue</button>}
+                </div>
+              </li>
+            );
+          })}
         </ul>
       )}
     </div>

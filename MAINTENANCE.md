@@ -41,6 +41,8 @@ A plain-language guide for the museum's owner. No coding needed.
 
 The orange **⚑ screening notes** are hints, not decisions. You always decide.
 
+**Confessions.** On the Curator's Desk, the **Confessions** tab lists confessions waiting for you. Click **Show on the wall** to publish one, or **Hide** to keep it off the wall. Hide anything that names or clearly points to a real person (a name, initials, a desk, a team), anything unkind, and anything that isn't really a confession. Guesses and reaction numbers are private to each writer, so you won't see them.
+
 **Guestbook words.** On the Curator's Desk, the **Guestbook words** tab lists words visitors typed themselves for *A Word Before You Leave*. Click **Show** to add a word to the guestbook, or **Hide** to keep it out. Suggested words (Hope, Home, Forgiveness…) appear automatically and never need checking. Hide anything that is a name, rude, or not really a word.
 
 ---
@@ -108,6 +110,7 @@ To run a new one:
 - `0001_museum.sql`: the original setup
 - `0002_new_collections.sql`: adds *The Forgotten Drawer* and *The Things We Almost Forgot*
 - `0003_formats_guestbook.sql`: the guestbook (*A Word Before You Leave*), editing of kept-private entries, and corrections to two demonstration exhibits. **Until you run this, the guestbook shows "couldn't be opened" and editing private entries kept in an account won't work.**
+- `0004_confessions.sql`: the **Confessions Wing** (`/confessions`): anonymous unsent texts, kind reactions, private guesses, and secret match. **Until you run this, the Confessions page shows "The archive is quiet for a moment."**
 
 ## 5. Keep your accounts secure
 
