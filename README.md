@@ -20,7 +20,7 @@ With no environment variables the museum runs in **demo mode**. Everything works
 To connect a real back end:
 
 1. Create a Supabase project.
-2. Run each file in `supabase/migrations/` in order (`0001_museum.sql`, then `0002_new_collections.sql`, then `0003_formats_guestbook.sql`) in the SQL editor. Each can safely be run more than once.
+2. Run each file in `supabase/migrations/` in order (`0001_museum.sql`, then `0002_new_collections.sql`, `0003_formats_guestbook.sql` and `0004_confessions.sql`) in the SQL editor. Each can safely be run more than once.
 3. Optionally run `supabase/seed.sql` to load the 25 fictional demonstration exhibits.
 4. Copy `.env.example` to `.env.local` and fill in `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
 5. Enable **Email (magic link)** sign-in in Supabase Auth. Accounts are optional for visitors.
@@ -44,6 +44,7 @@ To connect a real back end:
 | `/reading-list`, `/private` | The visitor's saved exhibits, and kept-private entries (which can be read, edited and deleted) |
 | `/admin` | **The Curator's Desk.** Moderation queue with advisory screening, light editing, collection choice, live preview, approve, hold or decline; approval of words typed into the guestbook |
 | `/account` | Optional magic-link sign-in |
+| `/confessions` | **The Confessions Wing.** Anonymous unsent texts with a mood, an optional song and a signal ("wear blue on Friday"). Kind reactions and private *Guess who it's about* guesses, both visible only to the writer (via a token kept in their browser), who can mark guesses warm or cold. *Secret match* for signed-in visitors reveals a name only when it's mutual. Every confession waits for a curator |
 | `/a-word` | **A Word Before You Leave.** An anonymous guestbook of single words, with the museum's closing message |
 | `/about` | Philosophy, plain-language privacy notes, and a wellbeing note |
 

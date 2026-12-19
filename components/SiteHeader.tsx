@@ -8,6 +8,7 @@ const NAV = [
   { href: "/museum", label: "The Museum" },
   { href: "/explore", label: "Explore Stories" },
   { href: "/leave", label: "Leave Something Behind" },
+  { href: "/confessions", label: "Confessions" },
   { href: "/collections", label: "Collections" },
   { href: "/about", label: "About" },
 ];
@@ -39,14 +40,14 @@ export default function SiteHeader() {
           </span>
         </Link>
 
-        <nav aria-label="Main" className="hidden lg:block">
-          <ul className="flex items-center gap-8">
+        <nav aria-label="Main" className="hidden xl:block">
+          <ul className="flex items-center gap-7">
             {NAV.map((item) => (
               <li key={item.href}>
                 <Link
                   href={item.href}
                   aria-current={isActive(item.href) ? "page" : undefined}
-                  className={`link-underline pb-1 text-[0.72rem] uppercase tracking-[0.2em] ${
+                  className={`link-underline whitespace-nowrap pb-1 text-[0.72rem] uppercase tracking-[0.2em] ${
                     item.href === "/leave" ? "text-gold" : "text-ivory/90"
                   } hover:text-ivory`}
                 >
@@ -59,7 +60,7 @@ export default function SiteHeader() {
 
         <button
           type="button"
-          className="lg:hidden flex items-center gap-3 text-[0.7rem] uppercase tracking-[0.25em] text-ivory"
+          className="xl:hidden flex items-center gap-3 text-[0.7rem] uppercase tracking-[0.25em] text-ivory"
           aria-expanded={open}
           aria-controls="mobile-nav"
           onClick={() => setOpen((v) => !v)}
@@ -73,7 +74,7 @@ export default function SiteHeader() {
       </div>
 
       {open && (
-        <nav id="mobile-nav" aria-label="Main" className="lg:hidden border-t border-gold/25 bg-forest animate-fade-in">
+        <nav id="mobile-nav" aria-label="Main" className="xl:hidden border-t border-gold/25 bg-forest animate-fade-in">
           <ul className="mx-auto max-w-7xl px-5 py-6 space-y-1">
             {NAV.map((item, i) => (
               <li key={item.href} style={{ animationDelay: `${i * 60}ms` }} className="animate-fade-up">
